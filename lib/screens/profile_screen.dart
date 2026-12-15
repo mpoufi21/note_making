@@ -14,6 +14,7 @@ import '../util.dart';
 import '../widgets/common.dart';
 import 'manage_classes_screen.dart';
 import 'notifications_screen.dart';
+import 'share_app_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -291,6 +292,16 @@ class ProfileScreen extends StatelessWidget {
                       subtitle: const Text('Add the website to your Home Screen'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _showIosInstall(context),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.qr_code_2_rounded),
+                      title: const Text('Share with classmates'),
+                      subtitle: const Text('Show a QR code they can scan'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ShareAppScreen()),
+                      ),
                     ),
                   ],
                 ),

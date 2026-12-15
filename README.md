@@ -97,7 +97,7 @@ Without these secrets the workflow still builds, but each APK is signed with a t
 
 Open the Releases page on the phone, download `ClassNotes.apk`, open it, and allow **Install unknown apps** when asked.
 
-Or scan [`logo/download-qr.png`](logo/download-qr.png) (print it or show it on a screen). It links to `…/releases/latest/download/ClassNotes.apk`, which always serves the newest APK, so the QR code never needs updating.
+Or scan [`logo/download-qr.png`](logo/download-qr.png) (print it or show it on a screen). It links to `…/releases/latest/download/ClassNotes.apk`, which always serves the newest APK, so the QR code never needs updating. Inside the app, **Profile → Share with classmates** shows the same QR code (and one for iPhone, linking to the website).
 
 The app checks for a newer release when it opens (at most once an hour). If there is one, it asks to download it and shows **Update available** under Profile → Get the app. Installing the new APK over the old one keeps everyone signed in.
 
