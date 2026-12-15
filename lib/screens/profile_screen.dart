@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
+import '../app_update.dart';
 import '../config.dart';
 import '../models.dart';
 import '../repo.dart';
@@ -261,15 +262,35 @@ class ProfileScreen extends StatelessWidget {
                 const SectionHeader('Get the app'),
                 _Group(
                   children: [
-                    ListTile(
-                      leading: const Icon(Icons.android),
-                      title: const Text('Android app'),
-                      subtitle: const Text('Download the latest APK'),
-                      trailing: const Icon(Icons.open_in_new_rounded),
-                      onTap: () => launchUrl(
-                        Uri.parse(AppConfig.apkUrl),
-                        mode: LaunchMode.externalApplication,
-                      ),
+                    ValueListenableBuilder(
+                      valueListenable: AppUpdate.available,
+                      builder: (context, update, _) => update == null
+                          ? ListTile(
+                              leading: const Icon(Icons.android),
+                              title: const Text('Android app'),
+                              subtitle: Text(
+                                AppUpdate.supported
+                                    ? 'Up to date (build ${AppConfig.appBuild})'
+                                    : 'Download the latest APK',
+                              ),
+                              trailing: const Icon(Icons.open_in_new_rounded),
+                              onTap: () => launchUrl(
+                                Uri.parse(AppConfig.apkUrl),
+                                mode: LaunchMode.externalApplication,
+                              ),
+                            )
+                          : ListTile(
+                              leading: Badge(
+                                child: Icon(Icons.system_update_rounded, color: scheme.primary),
+                              ),
+                              title: const Text('Update available'),
+                              subtitle: Text(
+                                'Tap to download build $update '
+                                '(you have build ${AppConfig.appBuild})',
+                              ),
+                              trailing: const Icon(Icons.download_rounded),
+                              onTap: AppUpdate.download,
+                            ),
                     ),
                     ListTile(
                       leading: const Icon(Icons.phone_iphone),

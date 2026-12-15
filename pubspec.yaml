@@ -40,6 +40,7 @@ dependencies:
   url_launcher: ^6.3.2
   intl: ^0.20.3
   shared_preferences: ^2.5.5
+  http: ^1.5.0
   pdf: ^3.12.0
   archive: ^4.0.9
   # image 4.11+ (used by pdf) calls archive APIs that need a newer Dart than Flutter 3.35 ships.

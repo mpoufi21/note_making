@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_update.dart';
 import '../config.dart';
 import 'classes_screen.dart';
 import 'days_screen.dart';
@@ -13,7 +14,7 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _tab = 0;
 
   static const _destinations = [
@@ -21,6 +22,36 @@ class _HomeShellState extends State<HomeShell> {
     (icon: Icons.class_outlined, selected: Icons.class_, label: 'Classes'),
     (icon: Icons.person_outline, selected: Icons.person, label: 'Profile'),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    AppUpdate.available.addListener(_onUpdate);
+    AppUpdate.check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    AppUpdate.available.removeListener(_onUpdate);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) AppUpdate.check();
+  }
+
+  void _onUpdate() {
+    if (!mounted) return;
+    setState(() {});
+    AppUpdate.prompt(context);
+  }
+
+  /// The Profile tab shows a dot while an app update is waiting there.
+  Widget _icon(int index, IconData icon) =>
+      index == 2 && AppUpdate.available.value != null ? Badge(child: Icon(icon)) : Icon(icon);
 
   @override
   Widget build(BuildContext context) {
@@ -37,10 +68,10 @@ class _HomeShellState extends State<HomeShell> {
           selectedIndex: _tab,
           onDestinationSelected: (i) => setState(() => _tab = i),
           destinations: [
-            for (final d in _destinations)
+            for (final (i, d) in _destinations.indexed)
               NavigationDestination(
-                icon: Icon(d.icon),
-                selectedIcon: Icon(d.selected),
+                icon: _icon(i, d.icon),
+                selectedIcon: _icon(i, d.selected),
                 label: d.label,
               ),
           ],
@@ -78,10 +109,10 @@ class _HomeShellState extends State<HomeShell> {
               ),
             ),
             destinations: [
-              for (final d in _destinations)
+              for (final (i, d) in _destinations.indexed)
                 NavigationRailDestination(
-                  icon: Icon(d.icon),
-                  selectedIcon: Icon(d.selected),
+                  icon: _icon(i, d.icon),
+                  selectedIcon: _icon(i, d.selected),
                   label: Text(d.label),
                 ),
             ],

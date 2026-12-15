@@ -75,7 +75,10 @@ jobs:
             echo "keyAlias=release"
           } > android/key.properties
       - run: flutter pub get
-      - run: flutter build apk --release --build-number ${{ github.run_number }}
+      # APP_BUILD lets the app compare itself with the newest release tag.
+      - run: >-
+          flutter build apk --release --build-number ${{ github.run_number }}
+          --dart-define=APP_BUILD=${{ github.run_number }}
       - run: cp build/app/outputs/flutter-apk/app-release.apk ClassNotes.apk
       - uses: softprops/action-gh-release@v2
         with:

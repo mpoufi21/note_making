@@ -63,6 +63,8 @@ Without these secrets the workflow still builds, but each APK is signed with a t
 
 Open the Releases page on the phone, download `ClassNotes.apk`, open it, and allow **Install unknown apps** when asked.
 
+The app checks for a newer release when it opens (at most once an hour). If there is one, it asks to download it and shows **Update available** under Profile → Get the app. Installing the new APK over the old one keeps everyone signed in.
+
 ## iPhone: why it's a home-screen web app
 
 Putting a native app on someone else's iPhone requires an Apple Developer account ($99/year) and a Mac to build it. The website is an installable web app (PWA): after **Share → Add to Home Screen** it gets its own icon and opens full screen with no browser bars.

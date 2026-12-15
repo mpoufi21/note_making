@@ -29,6 +29,19 @@ abstract final class AppConfig {
   /// Where classmates download the Android app (built by GitHub Actions).
   static const apkUrl = 'https://github.com/mpoufi21/note_making/releases/latest';
 
+  /// Direct link to the newest APK file.
+  static const apkDownloadUrl =
+      'https://github.com/mpoufi21/note_making/releases/latest/download/ClassNotes.apk';
+
+  /// GitHub API for the newest release; its tag is `build-<number>`.
+  static const latestReleaseApi =
+      'https://api.github.com/repos/mpoufi21/note_making/releases/latest';
+
+  /// Build number of this APK, set by GitHub Actions with
+  /// `--dart-define=APP_BUILD=<run number>`. Local builds have 0, which turns
+  /// the update check off.
+  static const appBuild = int.fromEnvironment('APP_BUILD');
+
   static bool get isConfigured =>
       !supabaseUrl.contains('YOUR-PROJECT-REF') && !supabaseKey.startsWith('YOUR-');
 }
