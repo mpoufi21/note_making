@@ -3,11 +3,3 @@
 //   import 'browser.dart' if (dart.library.js_interop) 'browser_web.dart' as browser;
 
 const iosNotInstalled = false;
-
-const isIpad = false;
-
-const iosBrowser = 'Safari';
-
-const iosVersion = 0;
-
-bool takeInstallParam() => false;

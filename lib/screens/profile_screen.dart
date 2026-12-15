@@ -11,7 +11,6 @@ import '../repo.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
-import 'install_guide_screen.dart';
 import 'manage_classes_screen.dart';
 import 'notifications_screen.dart';
 import 'share_app_screen.dart';
@@ -285,16 +284,6 @@ class ProfileScreen extends StatelessWidget {
                               trailing: const Icon(Icons.download_rounded),
                               onTap: AppUpdate.download,
                             ),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.phone_iphone),
-                      title: const Text('iPhone / iPad'),
-                      subtitle: const Text('Add the website to your Home Screen'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const InstallGuideScreen()),
-                      ),
                     ),
                     ListTile(
                       leading: const Icon(Icons.qr_code_2_rounded),
