@@ -14,8 +14,14 @@ class AppState extends ChangeNotifier {
   bool loading = true;
   Object? error;
 
+  /// Unread notifications, for the bell badge.
+  final unread = ValueNotifier(0);
+
   RealtimeChannel? _channel;
+  RealtimeChannel? _inbox;
   final _debounce = Debouncer();
+  final _inboxDebounce = Debouncer();
+  var _disposed = false;
 
   bool get isAdmin => me?.isAdmin ?? false;
 
@@ -35,6 +41,16 @@ class AppState extends ChangeNotifier {
     load();
     // A failed background refresh keeps the current list.
     _channel = Repo.watch(['classes'], (_) => _debounce(() => reloadClasses().ignore()));
+    refreshUnread();
+    _inbox = Repo.watch(['notifications'], (_) => _inboxDebounce(refreshUnread));
+  }
+
+  /// A failed count keeps the last one; it is only a badge.
+  Future<void> refreshUnread() async {
+    try {
+      final n = await Repo.unreadNotifications();
+      if (!_disposed) unread.value = n;
+    } catch (_) {}
   }
 
   Future<void> load() async {
@@ -64,8 +80,12 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _debounce.dispose();
+    _inboxDebounce.dispose();
+    unread.dispose();
     if (_channel case final c?) Repo.unwatch(c);
+    if (_inbox case final c?) Repo.unwatch(c);
     super.dispose();
   }
 }

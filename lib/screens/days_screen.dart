@@ -13,6 +13,7 @@ import '../widgets/common.dart';
 import '../widgets/note_card.dart';
 import 'composer_screen.dart';
 import 'manage_classes_screen.dart';
+import 'notifications_screen.dart';
 import 'search_screen.dart';
 
 /// Home tab: pick a day of the week, see what everyone shared for that day's classes.
@@ -134,6 +135,7 @@ class _DaysScreenState extends State<DaysScreen> {
             onPressed: () =>
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchScreen())),
           ),
+          const NotificationBell(),
           if (!isSameDay(_day, DateTime.now()))
             TextButton(onPressed: () => _select(DateTime.now()), child: const Text('Today')),
           const SizedBox(width: 8),

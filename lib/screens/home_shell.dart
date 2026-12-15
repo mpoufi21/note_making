@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
 import '../app_update.dart';
 import '../config.dart';
 import '../widgets/common.dart';
@@ -41,7 +42,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) AppUpdate.check();
+    if (state != AppLifecycleState.resumed) return;
+    AppUpdate.check();
+    // Live updates may have dropped while the app was in the background.
+    AppScope.read(context).refreshUnread();
   }
 
   void _onUpdate() {

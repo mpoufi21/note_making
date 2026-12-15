@@ -13,6 +13,7 @@ import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 import 'manage_classes_screen.dart';
+import 'notifications_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -197,6 +198,21 @@ class ProfileScreen extends StatelessWidget {
                       leading: const Icon(Icons.password_outlined),
                       title: const Text('Change password'),
                       onTap: () => showChangePasswordDialog(context),
+                    ),
+                  ],
+                ),
+                const SectionHeader('Notifications'),
+                _Group(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.notifications_outlined),
+                      title: const Text('Notification settings'),
+                      subtitle: const Text('Choose what you are notified about'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()),
+                      ),
                     ),
                   ],
                 ),

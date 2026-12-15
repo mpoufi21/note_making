@@ -182,6 +182,83 @@ class Comment {
   );
 }
 
+/// Something a classmate did that concerns the signed-in user.
+class AppNotification {
+  const AppNotification({
+    required this.id,
+    required this.kind,
+    required this.actor,
+    required this.noteId,
+    required this.noteTitle,
+    required this.classId,
+    required this.commentBody,
+    required this.emoji,
+    required this.createdAt,
+    required this.read,
+  });
+
+  final String id;
+
+  /// One of [NotificationKind.id].
+  final String kind;
+  final Profile actor;
+  final String noteId;
+  final String noteTitle;
+  final String classId;
+
+  /// The comment or reply, for comment, reply and comment-like notifications.
+  final String? commentBody;
+
+  /// Reaction emoji; null for a like.
+  final String? emoji;
+  final DateTime createdAt;
+  final bool read;
+
+  factory AppNotification.fromJson(Map<String, dynamic> j) {
+    final note = j['note'] as Map<String, dynamic>;
+    return AppNotification(
+      id: j['id'] as String,
+      kind: j['kind'] as String,
+      actor: Profile.fromJson(j['actor'] as Map<String, dynamic>),
+      noteId: j['note_id'] as String,
+      noteTitle: note['title'] as String,
+      classId: note['class_id'] as String,
+      commentBody: (j['comment'] as Map<String, dynamic>?)?['body'] as String?,
+      emoji: j['emoji'] as String?,
+      createdAt: _parseTime(j['created_at']),
+      read: j['read_at'] != null,
+    );
+  }
+}
+
+/// Kinds of notification; must match the check constraint on `notifications.kind`.
+enum NotificationKind {
+  newNote('new_note', 'New notes', 'A classmate posts a note', Icons.edit_note_rounded),
+  comment('comment', 'Comments', 'Someone comments on your note', Icons.chat_bubble_rounded),
+  reply('reply', 'Replies', 'Someone replies to your comment', Icons.reply_rounded),
+  reaction(
+    'reaction',
+    'Likes and reactions',
+    'Someone likes or reacts to your note',
+    Icons.add_reaction_rounded,
+  ),
+  commentLike(
+    'comment_like',
+    'Comment likes',
+    'Someone likes your comment',
+    Icons.favorite_rounded,
+  );
+
+  const NotificationKind(this.id, this.label, this.description, this.icon);
+
+  final String id;
+  final String label;
+  final String description;
+  final IconData icon;
+
+  static NotificationKind fromId(String id) => values.firstWhere((k) => k.id == id);
+}
+
 /// Must match the check constraint on `note_reactions.emoji`.
 const kReactionEmojis = ['👍', '😂', '😮', '🔥', '🙏', '💯'];
 

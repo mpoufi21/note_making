@@ -19,6 +19,8 @@ abstract final class Repo {
       'note_attachments(*), note_likes(user_id), note_reactions(user_id,emoji), comments(count)';
   static const _commentSelect =
       '*, author:profiles!author_id($_profileCols), comment_likes(user_id)';
+  static const _notificationSelect =
+      '*, actor:profiles!actor_id($_profileCols), note:notes(title,class_id), comment:comments(body)';
 
   static final _dayFormat = DateFormat('yyyy-MM-dd');
   static String dateKey(DateTime d) => _dayFormat.format(d);
@@ -376,6 +378,46 @@ abstract final class Repo {
       _db.from('comments').insert({'note_id': noteId, 'parent_id': parentId, 'body': body.trim()});
 
   static Future<void> deleteComment(String id) => _db.from('comments').delete().eq('id', id);
+
+  // -------------------------------------------------------- notifications
+
+  static Future<List<AppNotification>> notifications() async {
+    final rows = await _db
+        .from('notifications')
+        .select(_notificationSelect)
+        .order('created_at', ascending: false)
+        .limit(80);
+    final list = rows.map(AppNotification.fromJson).toList();
+    _prefetchAvatars(list.map((n) => n.actor));
+    return list;
+  }
+
+  static Future<int> unreadNotifications() =>
+      _db.from('notifications').count(CountOption.exact).isFilter('read_at', null);
+
+  static Future<void> markNotificationsRead() => _db
+      .from('notifications')
+      .update({'read_at': DateTime.now().toUtc().toIso8601String()})
+      .eq('user_id', uid)
+      .isFilter('read_at', null);
+
+  static Future<void> deleteNotification(String id) =>
+      _db.from('notifications').delete().eq('id', id);
+
+  static Future<void> clearNotifications() => _db.from('notifications').delete().eq('user_id', uid);
+
+  /// Ids of the [NotificationKind]s the user turned off.
+  static Future<Set<String>> mutedNotificationKinds() async {
+    final row = await _db
+        .from('notification_prefs')
+        .select('muted')
+        .eq('user_id', uid)
+        .maybeSingle();
+    return {...?(row?['muted'] as List?)?.cast<String>()};
+  }
+
+  static Future<void> setMutedNotificationKinds(Set<String> kinds) =>
+      _db.from('notification_prefs').upsert({'user_id': uid, 'muted': kinds.toList()});
 
   // ------------------------------------------------------------- realtime
 

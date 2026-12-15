@@ -9,6 +9,7 @@ import '../widgets/common.dart';
 import '../widgets/note_card.dart';
 import 'composer_screen.dart';
 import 'manage_classes_screen.dart';
+import 'notifications_screen.dart';
 
 class ClassesScreen extends StatelessWidget {
   const ClassesScreen({super.key});
@@ -28,6 +29,7 @@ class ClassesScreen extends StatelessWidget {
         actions: [
           if (app.isAdmin)
             IconButton(tooltip: 'Manage classes', icon: const Icon(Icons.tune), onPressed: manage),
+          const NotificationBell(),
           const SizedBox(width: 8),
         ],
       ),
