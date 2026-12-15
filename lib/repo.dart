@@ -11,7 +11,7 @@ SupabaseClient get _db => Supabase.instance.client;
 /// Every call the app makes to Supabase.
 abstract final class Repo {
   static const _bucket = 'attachments';
-  static const _profileCols = 'id,display_name,role';
+  static const _profileCols = 'id,display_name,role,avatar_path';
   // `!author_id` picks the author foreign key; profiles are also reachable
   // through the likes/reactions tables, which would make the embed ambiguous.
   static const _noteSelect =
@@ -76,13 +76,45 @@ abstract final class Repo {
   static Future<void> renameMe(String name) =>
       _db.from('profiles').update({'display_name': name.trim()}).eq('id', uid);
 
+  /// Uploads a new profile photo, then deletes [previous] if there was one.
+  static Future<void> setAvatar(PendingUpload photo, {String? previous}) async {
+    final ext = switch (photo.mimeType) {
+      'image/png' => 'png',
+      'image/webp' => 'webp',
+      'image/gif' => 'gif',
+      _ => 'jpg',
+    };
+    final path = '$uid/avatar/${DateTime.now().microsecondsSinceEpoch}.$ext';
+    await _db.storage
+        .from(_bucket)
+        .uploadBinary(path, photo.bytes, fileOptions: FileOptions(contentType: photo.mimeType));
+    try {
+      await _db.from('profiles').update({'avatar_path': path}).eq('id', uid);
+    } catch (_) {
+      await _removeFiles([path]);
+      rethrow;
+    }
+    // A leftover old photo is harmless; don't fail the change over it.
+    if (previous != null) _removeFiles([previous]).ignore();
+  }
+
+  static Future<void> removeAvatar(String path) async {
+    await _db.from('profiles').update({'avatar_path': null}).eq('id', uid);
+    await _removeFiles([path]);
+  }
+
   static Future<List<Profile>> fetchMembers() async {
     final rows = await _db
         .from('profiles')
         .select(_profileCols)
         .order('display_name', ascending: true);
-    return rows.map(Profile.fromJson).toList();
+    final members = rows.map(Profile.fromJson).toList();
+    _prefetchAvatars(members);
+    return members;
   }
+
+  static void _prefetchAvatars(Iterable<Profile> people) =>
+      prefetchUrls([for (final p in people) ?p.avatarPath]);
 
   static Future<void> setRole(String memberId, String role) =>
       _db.rpc('set_member_role', params: {'member': memberId, 'new_role': role});
@@ -171,7 +203,9 @@ abstract final class Repo {
 
   static List<Note> _toNotes(List<Map<String, dynamic>> rows) {
     final notes = rows.map(Note.fromJson).toList();
-    prefetchUrls(notes.expand((n) => n.images).map((a) => a.storagePath));
+    prefetchUrls([
+      for (final n in notes) ...[?n.author.avatarPath, for (final a in n.images) a.storagePath],
+    ]);
     return notes;
   }
 
@@ -237,6 +271,9 @@ abstract final class Repo {
     await _db.from('note_attachments').delete().eq('id', a.id);
     await _removeFiles([a.storagePath]);
   }
+
+  /// Raw bytes of a stored file (used to build PDF / Word exports).
+  static Future<Uint8List> downloadFile(String path) => _db.storage.from(_bucket).download(path);
 
   static Future<void> _removeFiles(List<String> paths) async {
     for (var i = 0; i < paths.length; i += 100) {
@@ -330,7 +367,9 @@ abstract final class Repo {
         .select(_commentSelect)
         .eq('note_id', noteId)
         .order('created_at', ascending: true);
-    return rows.map(Comment.fromJson).toList();
+    final comments = rows.map(Comment.fromJson).toList();
+    _prefetchAvatars(comments.map((c) => c.author));
+    return comments;
   }
 
   static Future<void> addComment(String noteId, String body, {String? parentId}) =>

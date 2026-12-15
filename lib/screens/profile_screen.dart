@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
@@ -32,6 +33,68 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _changePhoto(BuildContext context, Profile me) async {
+    final scheme = Theme.of(context).colorScheme;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose a photo'),
+              onTap: () => Navigator.pop(c, 'gallery'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Take a photo'),
+              onTap: () => Navigator.pop(c, 'camera'),
+            ),
+            if (me.avatarPath != null)
+              ListTile(
+                leading: Icon(Icons.delete_outline, color: scheme.error),
+                title: Text('Remove photo', style: TextStyle(color: scheme.error)),
+                onTap: () => Navigator.pop(c, 'remove'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !context.mounted) return;
+    final app = AppScope.read(context);
+    try {
+      if (choice == 'remove') {
+        await withProgress(context, 'Removing photo…', () => Repo.removeAvatar(me.avatarPath!));
+      } else {
+        final picked = await ImagePicker().pickImage(
+          source: choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
+          preferredCameraDevice: CameraDevice.front,
+          maxWidth: 512,
+          maxHeight: 512,
+          imageQuality: 85,
+        );
+        if (picked == null || !context.mounted) return;
+        final photo = PendingUpload(
+          name: picked.name,
+          bytes: await picked.readAsBytes(),
+          mimeType: picked.mimeType ?? mimeForName(picked.name),
+          isImage: true,
+        );
+        if (!context.mounted) return;
+        await withProgress(
+          context,
+          'Uploading photo…',
+          () => Repo.setAvatar(photo, previous: me.avatarPath),
+        );
+      }
+      await app.reloadMe();
+    } catch (e) {
+      if (context.mounted) showError(context, e);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
@@ -53,7 +116,35 @@ class ProfileScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(20),
                     child: Row(
                       children: [
-                        UserAvatar(profile: me, size: 64),
+                        Tooltip(
+                          message: 'Change photo',
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => _changePhoto(context, me),
+                            child: Stack(
+                              children: [
+                                UserAvatar(profile: me, size: 72),
+                                Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(5),
+                                    decoration: BoxDecoration(
+                                      color: scheme.primary,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: scheme.surface, width: 2),
+                                    ),
+                                    child: Icon(
+                                      Icons.photo_camera_rounded,
+                                      size: 14,
+                                      color: scheme.onPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                         const SizedBox(width: 16),
                         Expanded(
                           child: Column(
@@ -91,6 +182,11 @@ class ProfileScreen extends StatelessWidget {
                 const SectionHeader('Account'),
                 _Group(
                   children: [
+                    ListTile(
+                      leading: const Icon(Icons.account_circle_outlined),
+                      title: const Text('Profile photo'),
+                      onTap: () => _changePhoto(context, me),
+                    ),
                     ListTile(
                       leading: const Icon(Icons.badge_outlined),
                       title: const Text('Change name'),

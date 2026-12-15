@@ -11,11 +11,19 @@ DateTime _parseDate(Object? v) {
 }
 
 class Profile {
-  const Profile({required this.id, required this.displayName, this.role = 'member'});
+  const Profile({
+    required this.id,
+    required this.displayName,
+    this.role = 'member',
+    this.avatarPath,
+  });
 
   final String id;
   final String displayName;
   final String role;
+
+  /// Profile photo in the attachments bucket; null shows initials.
+  final String? avatarPath;
 
   bool get isAdmin => role == 'admin';
 
@@ -23,6 +31,7 @@ class Profile {
     id: j['id'] as String,
     displayName: j['display_name'] as String,
     role: (j['role'] as String?) ?? 'member',
+    avatarPath: j['avatar_path'] as String?,
   );
 }
 

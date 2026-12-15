@@ -9,6 +9,7 @@ import '../models.dart';
 import '../repo.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import '../widgets/download_menu.dart';
 import '../widgets/reactions.dart';
 import 'composer_screen.dart';
 
@@ -175,6 +176,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
       appBar: AppBar(
         title: const Text('Note'),
         actions: [
+          DownloadNoteButton(note: note, comments: _comments),
           if (canEdit)
             PopupMenuButton<String>(
               onSelected: (v) => v == 'edit' ? _edit(note) : _delete(note),

@@ -84,6 +84,19 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final initials = _initials();
+    if (profile.avatarPath case final path?) {
+      return ClipOval(
+        child: SizedBox.square(
+          dimension: size,
+          child: StorageImage(path: path, placeholder: initials, error: initials),
+        ),
+      );
+    }
+    return initials;
+  }
+
+  Widget _initials() {
     final color = _avatarPalette[profile.id.hashCode.abs() % _avatarPalette.length];
     final parts = profile.displayName.trim().split(RegExp(r'\s+'));
     final initials = parts.length > 1
@@ -152,19 +165,33 @@ class ClassTag extends StatelessWidget {
 
 /// An image from the private attachments bucket.
 class StorageImage extends StatelessWidget {
-  const StorageImage({super.key, required this.path, this.fit = BoxFit.cover});
+  const StorageImage({
+    super.key,
+    required this.path,
+    this.fit = BoxFit.cover,
+    this.placeholder,
+    this.error,
+  });
 
   final String path;
   final BoxFit fit;
 
+  /// Shown while loading; defaults to a plain tile.
+  final Widget? placeholder;
+
+  /// Shown when the image can't load; defaults to a broken-image icon.
+  final Widget? error;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final placeholder = ColoredBox(color: scheme.surfaceContainerHighest);
-    Widget broken() => ColoredBox(
-      color: scheme.surfaceContainerHighest,
-      child: Center(child: Icon(Icons.broken_image_outlined, color: scheme.outline)),
-    );
+    final placeholder = this.placeholder ?? ColoredBox(color: scheme.surfaceContainerHighest);
+    Widget broken() =>
+        error ??
+        ColoredBox(
+          color: scheme.surfaceContainerHighest,
+          child: Center(child: Icon(Icons.broken_image_outlined, color: scheme.outline)),
+        );
     return FutureBuilder(
       future: Repo.signedUrl(path),
       builder: (context, snap) {

@@ -6,6 +6,7 @@ import '../repo.dart';
 import '../screens/note_detail_screen.dart';
 import '../util.dart';
 import 'common.dart';
+import 'download_menu.dart';
 import 'reactions.dart';
 
 class NoteCard extends StatelessWidget {
@@ -117,7 +118,8 @@ class NoteCard extends StatelessWidget {
                     note.commentCount == 0 ? 'Comment' : '${note.commentCount}',
                     style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 4),
+                  DownloadNoteButton(note: note, compact: true),
                 ],
               ),
             ],

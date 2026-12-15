@@ -124,6 +124,32 @@ void showSnack(BuildContext context, String message, {bool error = false}) {
 
 void showError(BuildContext context, Object e) => showSnack(context, friendlyError(e), error: true);
 
+/// Runs [task] behind a blocking "working" dialog that shows [label].
+Future<T> withProgress<T>(BuildContext context, String label, Future<T> Function() task) async {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => PopScope(
+      canPop: false,
+      child: AlertDialog(
+        content: Row(
+          children: [
+            const SizedBox(width: 28, height: 28, child: CircularProgressIndicator()),
+            const SizedBox(width: 20),
+            Expanded(child: Text(label)),
+          ],
+        ),
+      ),
+    ),
+  );
+  try {
+    return await task();
+  } finally {
+    navigator.pop();
+  }
+}
+
 Future<bool> confirm(
   BuildContext context, {
   required String title,
