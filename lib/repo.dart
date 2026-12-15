@@ -378,8 +378,19 @@ abstract final class Repo {
     return comments;
   }
 
-  static Future<void> addComment(String noteId, String body, {String? parentId}) =>
-      _db.from('comments').insert({'note_id': noteId, 'parent_id': parentId, 'body': body.trim()});
+  /// A reply hangs under the thread's first comment ([parentId]); [replyToId]
+  /// is the comment answered, whose author is notified.
+  static Future<void> addComment(
+    String noteId,
+    String body, {
+    String? parentId,
+    String? replyToId,
+  }) => _db.from('comments').insert({
+    'note_id': noteId,
+    'parent_id': parentId,
+    'reply_to_id': replyToId,
+    'body': body.trim(),
+  });
 
   static Future<void> deleteComment(String id) => _db.from('comments').delete().eq('id', id);
 

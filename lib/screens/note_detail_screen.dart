@@ -91,7 +91,12 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
     if (text.isEmpty || _sending) return;
     setState(() => _sending = true);
     try {
-      await Repo.addComment(widget.noteId, text, parentId: _replyTo?.parentId ?? _replyTo?.id);
+      await Repo.addComment(
+        widget.noteId,
+        text,
+        parentId: _replyTo?.parentId ?? _replyTo?.id,
+        replyToId: _replyTo?.id,
+      );
       _input.clear();
       setState(() => _replyTo = null);
       await _load();
