@@ -86,7 +86,7 @@ flutter build web --release --base-href /note_making/
 To point a build at a different Supabase project without editing `config.dart`:
 `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_KEY=...`
 
-App icon: edit `tool/make_icons.mjs`, then `node tool/make_icons.mjs && dart run flutter_launcher_icons`.
+App icon: replace `logo/Class Notes.png`, then `dart run tool/make_icons.dart && dart run flutter_launcher_icons`.
 
 ### Project layout
 

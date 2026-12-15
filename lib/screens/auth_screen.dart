@@ -4,6 +4,7 @@ import '../config.dart';
 import '../repo.dart';
 import '../theme.dart';
 import '../util.dart';
+import '../widgets/common.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -128,14 +129,14 @@ class _AuthScreenState extends State<AuthScreen> {
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: Column(
                   children: [
-                    Container(
-                      width: 76,
-                      height: 76,
+                    DecoratedBox(
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(24),
+                        boxShadow: const [
+                          BoxShadow(color: Colors.black26, blurRadius: 24, offset: Offset(0, 8)),
+                        ],
                       ),
-                      child: const Icon(Icons.auto_stories_rounded, size: 42, color: Colors.white),
+                      child: const AppLogo(size: 92),
                     ),
                     const SizedBox(height: 16),
                     Text(

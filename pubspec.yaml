@@ -70,7 +70,9 @@ flutter:
   uses-material-design: true
 
   # Fonts embedded in downloaded PDFs (Latin, Greek, Cyrillic, emoji). SIL OFL, see assets/fonts/OFL.txt.
+  # logo.png is the bunny shown on the sign-in screen and the side rail.
   assets:
+    - assets/icon/logo.png
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Bold.ttf
     - assets/fonts/NotoEmoji.ttf
@@ -106,11 +108,11 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
-# Regenerate icons: node tool/make_icons.mjs && dart run flutter_launcher_icons
+# Regenerate icons from logo/Class Notes.png: dart run tool/make_icons.dart && dart run flutter_launcher_icons
 flutter_launcher_icons:
   image_path: "assets/icon/icon.png"
   android: "launcher_icon"
-  adaptive_icon_background: "#5B5BD6"
+  adaptive_icon_background: "#F6F4F0"
   adaptive_icon_foreground: "assets/icon/foreground.png"
   ios: true
   remove_alpha_ios: true

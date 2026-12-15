@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_update.dart';
 import '../config.dart';
+import '../widgets/common.dart';
 import 'classes_screen.dart';
 import 'days_screen.dart';
 import 'profile_screen.dart';
@@ -95,7 +96,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.auto_stories_rounded, color: scheme.primary, size: 32),
+                  const AppLogo(size: 36),
                   if (extended) ...[
                     const SizedBox(width: 10),
                     Text(

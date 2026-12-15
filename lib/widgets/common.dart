@@ -3,6 +3,19 @@ import 'package:flutter/material.dart';
 import '../models.dart';
 import '../repo.dart';
 
+/// The bunny logo as a rounded tile, like the app icon.
+class AppLogo extends StatelessWidget {
+  const AppLogo({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(size * 0.26),
+    child: Image.asset('assets/icon/logo.png', width: size, height: size),
+  );
+}
+
 /// Keeps content readable on wide screens (website on a laptop).
 class MaxWidth extends StatelessWidget {
   const MaxWidth({super.key, required this.child, this.width = 760});
