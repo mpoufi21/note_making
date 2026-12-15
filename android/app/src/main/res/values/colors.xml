@@ -3,4 +3,6 @@
     <color name="ic_launcher_background">#F6F4F0</color>
     <!-- Shown while the app starts: the logo's paper colour (night: values-night). -->
     <color name="launch_background">#F6F4F0</color>
+    <!-- Push notification accent: the app's terracotta. -->
+    <color name="notification_color">#B4593A</color>
 </resources>

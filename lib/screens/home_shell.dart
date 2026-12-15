@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../app_update.dart';
 import '../config.dart';
+import '../push.dart';
 import '../widgets/common.dart';
 import 'classes_screen.dart';
 import 'days_screen.dart';
+import 'note_detail_screen.dart';
+import 'notifications_screen.dart';
 import 'profile_screen.dart';
 
 /// Bottom navigation on phones, side rail on tablets and laptops.
@@ -31,13 +34,32 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     AppUpdate.available.addListener(_onUpdate);
     AppUpdate.check();
+    Push.openNote.addListener(_openNote);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openNote();
+      _startPush();
+    });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     AppUpdate.available.removeListener(_onUpdate);
+    Push.openNote.removeListener(_openNote);
     super.dispose();
+  }
+
+  /// A tapped push notification names the note to show.
+  void _openNote() {
+    final id = Push.openNote.value;
+    if (id == null || !mounted) return;
+    Push.openNote.value = null;
+    Navigator.push(context, MaterialPageRoute(builder: (_) => NoteDetailScreen(noteId: id)));
+  }
+
+  Future<void> _startPush() async {
+    await Push.resume();
+    if (mounted && await Push.shouldOffer() && mounted) await offerPush(context);
   }
 
   @override

@@ -42,6 +42,11 @@ abstract final class AppConfig {
   /// the update check off.
   static const appBuild = int.fromEnvironment('APP_BUILD');
 
+  /// Public half of the Web Push key pair (browsers and the iPhone home-screen
+  /// app). The private half is the `VAPID_KEYS` secret of the `push` Edge Function.
+  static const vapidPublicKey =
+      'BOFqa0qB5yrPifREu0N4S8idOS0eh2tkygryXNfrB27qAcdm-xk9VvnHH8evPdVITBHdfvi98QHiswCbcddVn18';
+
   static bool get isConfigured =>
       !supabaseUrl.contains('YOUR-PROJECT-REF') && !supabaseKey.startsWith('YOUR-');
 }

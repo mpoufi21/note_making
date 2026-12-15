@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'models.dart';
+import 'push.dart';
 import 'repo.dart';
 import 'util.dart';
 
@@ -49,7 +50,9 @@ class AppState extends ChangeNotifier {
   Future<void> refreshUnread() async {
     try {
       final n = await Repo.unreadNotifications();
-      if (!_disposed) unread.value = n;
+      if (_disposed) return;
+      unread.value = n;
+      Push.setBadge(n);
     } catch (_) {}
   }
 

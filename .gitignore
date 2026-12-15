@@ -46,3 +46,7 @@ app.*.map.json
 
 # Backend schema stays local only (paste it into the Supabase SQL Editor).
 /supabase/schema.sql
+
+# Push notification keys (VAPID private key, push secret): owner only.
+/supabase/.push-keys.json
+/supabase/.temp/

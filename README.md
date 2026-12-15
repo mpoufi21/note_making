@@ -30,6 +30,38 @@ To set up a Supabase project with it:
    - Redirect URLs: add `https://mpoufi21.github.io/note_making/**`, plus `http://localhost:*/**` for testing on a PC.
 4. **Project Settings → API Keys**: copy the **Project URL** and the **publishable key** into [`lib/config.dart`](lib/config.dart).
 
+### Push notifications
+
+The app always shows notifications in its bell (new notes, comments, replies, likes and reactions). Each person picks which kinds they want under **Notifications → settings**. Phone and browser push comes on top of that and stays off until the steps below are done:
+
+- **Android** gets push through Firebase Cloud Messaging. The Firebase project is `mpoufi21classnotes`, and its `android/app/google-services.json` is committed.
+- **Website and iPhone** use standard Web Push. On iPhone this only works after **Share → Add to Home Screen**.
+
+The database sends each new notification to the [`push`](supabase/functions/push/index.ts) Edge Function, which delivers it to the person's devices. The keys live only on the owner's computer:
+- `supabase/.push-keys.json` (git-ignored): the Web Push (VAPID) key pair and the shared `pushSecret`.
+- The Firebase service-account key: Firebase → Project settings → Service accounts → Generate new private key.
+
+One-time setup, with a [Supabase access token](https://supabase.com/dashboard/account/tokens) in `SUPABASE_ACCESS_TOKEN`:
+
+```bash
+npx supabase functions deploy push --project-ref igejecjoagtgakfgflwk --no-verify-jwt
+npx supabase secrets set --project-ref igejecjoagtgakfgflwk \
+  PUSH_SECRET="<pushSecret from .push-keys.json>" \
+  VAPID_KEYS='<the "vapid" object from .push-keys.json, as JSON>' \
+  FCM_SERVICE_ACCOUNT="$(cat <service-account key>.json)"
+```
+
+Then, in the SQL Editor:
+
+```sql
+update private.settings
+set push_url = 'https://igejecjoagtgakfgflwk.supabase.co/functions/v1/push',
+    push_secret = '<pushSecret from .push-keys.json>'
+where id = 1;
+```
+
+The Web Push public key is also in `AppConfig.vapidPublicKey` ([`lib/config.dart`](lib/config.dart)). If you replace the keys, change it in both places. Browsers re-subscribe with the new key on their own.
+
 ## Admin
 
 The **first account created is the admin**. As admin (**Profile** tab):
@@ -90,8 +122,11 @@ App icon: replace `logo/Class Notes.png`, then `dart run tool/make_icons.dart &&
 
 ### Project layout
 
-- `lib/repo.dart`: every Supabase call (auth, notes, files, comments, likes, realtime)
-- `lib/screens/`: days (home), classes, note detail and comments, composer, profile and admin, sign-in
+- `lib/repo.dart`: every Supabase call (auth, notes, files, comments, likes, notifications, realtime)
+- `lib/screens/`: days (home), classes, note detail and comments, composer, notifications, profile and admin, sign-in
+- `lib/push.dart`: push on/off for this device; `push_android.dart` (Firebase) and `push_web.dart` (Web Push) do the platform part
+- `web/sw.js`: the service worker that shows web push notifications
+- `supabase/functions/push/`: the Edge Function that sends push to Android (FCM) and browsers (Web Push)
 - `lib/widgets/`: note card, like and reaction controls, shared bits
 - `lib/config.dart`: Supabase project URL and key, website and APK links
 

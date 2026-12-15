@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_state.dart';
 import 'config.dart';
+import 'push.dart';
 import 'repo.dart';
 import 'screens/auth_screen.dart';
 import 'screens/home_shell.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
   await ThemeController.load();
   if (AppConfig.isConfigured) {
     await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseKey);
+    unawaited(Push.init());
   }
   runApp(const ClassNotesApp());
 }

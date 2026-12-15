@@ -45,6 +45,10 @@ dependencies:
   archive: ^4.0.9
   # image 4.11+ (used by pdf) calls archive APIs that need a newer Dart than Flutter 3.35 ships.
   image: ">=4.5.0 <4.11.0"
+  # Push notifications: Firebase Cloud Messaging on Android, the browser's own Web Push on the web.
+  firebase_core: ^5.1.0
+  firebase_messaging: ^17.0.1
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:

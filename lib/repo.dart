@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
 import 'models.dart';
+import 'push.dart';
 
 SupabaseClient get _db => Supabase.instance.client;
 
@@ -58,7 +59,10 @@ abstract final class Repo {
   static Future<void> changePassword(String password) =>
       _db.auth.updateUser(UserAttributes(password: password));
 
-  static Future<void> signOut() => _db.auth.signOut();
+  static Future<void> signOut() async {
+    await Push.forgetDevice();
+    await _db.auth.signOut();
+  }
 
   static String get _redirectUrl =>
       kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : AppConfig.webUrl;
@@ -418,6 +422,19 @@ abstract final class Repo {
 
   static Future<void> setMutedNotificationKinds(Set<String> kinds) =>
       _db.from('notification_prefs').upsert({'user_id': uid, 'muted': kinds.toList()});
+
+  /// [platform] is `android` or `web`; web devices also send their subscription.
+  static Future<void> registerPushToken(
+    String token,
+    String platform,
+    Map<String, dynamic>? subscription,
+  ) => _db.rpc(
+    'register_push_token',
+    params: {'token': token, 'platform': platform, 'subscription': subscription},
+  );
+
+  static Future<void> unregisterPushToken(String token) =>
+      _db.rpc('unregister_push_token', params: {'token': token});
 
   // ------------------------------------------------------------- realtime
 

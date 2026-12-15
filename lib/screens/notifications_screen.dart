@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app_state.dart';
 import '../models.dart';
+import '../push.dart';
 import '../repo.dart';
 import '../util.dart';
 import '../widgets/common.dart';
@@ -28,6 +30,117 @@ class NotificationBell extends StatelessWidget {
         onPressed: () =>
             Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())),
       ),
+    );
+  }
+}
+
+/// One-time suggestion after sign-in to turn on push for this device.
+Future<void> offerPush(BuildContext context) async {
+  final theme = Theme.of(context);
+  final scheme = theme.colorScheme;
+  final turnedOn = await showModalBottomSheet<bool>(
+    context: context,
+    showDragHandle: true,
+    builder: (c) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
+                child: Icon(Icons.notifications_active_rounded, size: 36, color: scheme.primary),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Get notified?',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Know when classmates post notes, and when someone comments on, '
+              'replies to or reacts to yours, even when the app is closed.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              // Push.enable asks for permission first thing: iPhone only allows
+              // that straight from a tap.
+              onPressed: () async {
+                final on = await Push.enable();
+                if (c.mounted) Navigator.pop(c, on);
+              },
+              icon: const Icon(Icons.notifications_rounded),
+              label: const Text('Turn on notifications'),
+            ),
+            const SizedBox(height: 4),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Not now')),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (turnedOn != true) {
+    await Push.decline();
+  } else if (context.mounted) {
+    showSnack(context, 'Notifications are on for this device');
+  }
+}
+
+/// Push on this device: a switch, or why it isn't available.
+class _PushTile extends StatelessWidget {
+  const _PushTile();
+
+  Future<void> _set(BuildContext context, bool on) async {
+    if (!on) return Push.disable();
+    if (!await Push.enable() && context.mounted && Push.state.value == PushState.off) {
+      showSnack(context, 'Couldn\'t turn on notifications. Try again.', error: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: Push.state,
+      builder: (context, state, _) => switch (state) {
+        PushState.on || PushState.off => SwitchListTile(
+          secondary: const Icon(Icons.notifications_active_outlined),
+          title: const Text('Push notifications'),
+          subtitle: const Text('On this device, even when the app is closed'),
+          value: state == PushState.on,
+          onChanged: (on) => _set(context, on),
+        ),
+        PushState.needsInstall => const ListTile(
+          leading: Icon(Icons.ios_share),
+          title: Text('Add Class Notes to your Home Screen'),
+          subtitle: Text(
+            'iPhone only allows notifications for the installed app: tap Share, '
+            'then Add to Home Screen, and turn them on there.',
+          ),
+        ),
+        PushState.blocked => ListTile(
+          leading: const Icon(Icons.notifications_off_outlined),
+          title: const Text('Notifications are blocked'),
+          subtitle: Text(
+            kIsWeb
+                ? 'Allow notifications for this site in your browser\'s settings, '
+                      'then reload the page.'
+                : 'Allow them in Settings → Apps → Class Notes → Notifications.',
+          ),
+        ),
+        PushState.unsupported => const ListTile(
+          leading: Icon(Icons.notifications_off_outlined),
+          title: Text('Push notifications aren\'t available here'),
+          subtitle: Text('Use the Android app, or Chrome, Edge, Firefox or Safari.'),
+        ),
+      },
     );
   }
 }
@@ -180,6 +293,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Suggest push until it is on (or impossible) on this device.
+                    ValueListenableBuilder(
+                      valueListenable: Push.state,
+                      builder: (context, state, _) => state == PushState.off
+                          ? const Padding(
+                              padding: EdgeInsets.only(top: 12),
+                              child: Card(child: _PushTile()),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                     if (fresh.isNotEmpty) ...[const SectionHeader('New'), ...fresh.map(tile)],
                     if (earlier.isNotEmpty) ...[
                       SectionHeader(fresh.isEmpty ? 'Recent' : 'Earlier'),
@@ -401,6 +524,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const SectionHeader('This device'),
+                  const Card(child: _PushTile()),
                   const SectionHeader('Notify me about'),
                   Card(
                     child: Column(
@@ -421,7 +546,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
                     child: Text(
-                      'These settings follow your account on every device.',
+                      'These follow your account on every device. Turned-off kinds '
+                      'don\'t appear in the list or as push notifications.',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
