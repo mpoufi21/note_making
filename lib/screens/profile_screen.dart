@@ -14,6 +14,7 @@ import '../widgets/common.dart';
 import 'manage_classes_screen.dart';
 import 'notifications_screen.dart';
 import 'share_app_screen.dart';
+import 'tutorial_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -252,6 +253,24 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ],
+                const SectionHeader('Help'),
+                _Group(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.school_outlined),
+                      title: const Text('App tour'),
+                      subtitle: const Text('See how Class Notes works'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          fullscreenDialog: true,
+                          builder: (_) => const TutorialScreen(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 const SectionHeader('Get the app'),
                 _Group(
                   children: [

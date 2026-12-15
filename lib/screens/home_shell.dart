@@ -10,6 +10,7 @@ import 'days_screen.dart';
 import 'note_detail_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
+import 'tutorial_screen.dart';
 
 /// Bottom navigation on phones, side rail on tablets and laptops.
 class HomeShell extends StatefulWidget {
@@ -37,7 +38,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     Push.openNote.addListener(_openNote);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _openNote();
-      _startPush();
+      _start();
     });
   }
 
@@ -57,8 +58,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     Navigator.push(context, MaterialPageRoute(builder: (_) => NoteDetailScreen(noteId: id)));
   }
 
-  Future<void> _startPush() async {
-    await Push.resume();
+  /// The tour on a first sign-in, then the offer to turn on phone notifications.
+  Future<void> _start() async {
+    final resumed = Push.resume();
+    await TutorialScreen.maybeShow(context);
+    await resumed;
     if (mounted && await Push.shouldOffer() && mounted) await offerPush(context);
   }
 

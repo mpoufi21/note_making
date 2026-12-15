@@ -2,6 +2,8 @@
 
 Classmates sign in and share notes for each **class** and **class day**. Notes can hold text, photos, and PDFs or other files. Each note has threaded comments, likes, and emoji reactions, and updates show up live for everyone.
 
+The first time someone signs in on a device, a short swipe-through tour explains the app (admins get an extra page about classes and the join code). It can be replayed any time from **Profile → App tour**.
+
 One Flutter codebase builds:
 
 | Platform | How classmates get it | Cost |
@@ -125,7 +127,7 @@ App icon: replace `logo/Class Notes.png`, then `dart run tool/make_icons.dart &&
 ### Project layout
 
 - `lib/repo.dart`: every Supabase call (auth, notes, files, comments, likes, notifications, realtime)
-- `lib/screens/`: days (home), classes, note detail and comments, composer, notifications, profile and admin, sign-in
+- `lib/screens/`: days (home), classes, note detail and comments, composer, notifications, profile and admin, sign-in, app tour
 - `lib/push.dart`: push on/off for this device; `push_android.dart` (Firebase) and `push_web.dart` (Web Push) do the platform part
 - `web/sw.js`: the service worker that shows web push notifications
 - `supabase/functions/push/`: the Edge Function that sends push to Android (FCM) and browsers (Web Push)
