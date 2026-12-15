@@ -1,0 +1,98 @@
+# Class Notes
+
+Classmates sign in and share notes for each **class** and **class day**. Notes can hold text, photos, and PDFs or other files. Each note has threaded comments, likes, and emoji reactions, and updates show up live for everyone.
+
+One Flutter codebase builds:
+
+| Platform | How classmates get it | Cost |
+|---|---|---|
+| Website | `https://mpoufi21.github.io/note_making/` (GitHub Pages) | free |
+| Android | `ClassNotes.apk` from the repo's **Releases** page | free |
+| iPhone / iPad | Open the website in Safari → Share → **Add to Home Screen** (installs with its own icon and opens full screen) | free |
+
+Backend: [Supabase](https://supabase.com) free tier (login, database, file storage, live updates). The project URL and publishable key are in [`lib/config.dart`](lib/config.dart). That key is meant to be public: it ships inside the website anyway, and the database's security rules decide who can read or change what.
+
+---
+
+## Backend setup
+
+The database setup script, `supabase/schema.sql`, is **kept only on the owner's computer** and is git-ignored, so it never appears in this repository. It creates the tables, security rules, the private file bucket, live updates, and the join-code check. It is safe to run more than once.
+
+To set up a Supabase project with it:
+
+1. In the Supabase dashboard: **SQL Editor → New query**, paste the whole file, click **Run**.
+2. **Authentication → Sign In / Providers → Email**: turn **off** "Confirm email".
+   The free built-in email sender only delivers to your own team's addresses, so classmates would never get the confirmation mail. The join code is what keeps strangers out.
+3. **Authentication → URL Configuration**:
+   - Site URL: `https://mpoufi21.github.io/note_making/`
+   - Redirect URLs: add `https://mpoufi21.github.io/note_making/**`, plus `http://localhost:*/**` for testing on a PC.
+4. **Project Settings → API Keys**: copy the **Project URL** and the **publishable key** into [`lib/config.dart`](lib/config.dart).
+
+## Admin
+
+The **first account created is the admin**. As admin (**Profile** tab):
+- **Manage classes**: add each class and pick the days it meets (e.g. Tuesday and Thursday). Those days are highlighted in the week bar for everyone.
+- **Join code**: view, copy, or change the code classmates need to sign up. Change it from the default right after setup.
+- **Members**: see who joined and make co-admins.
+
+## Publishing (automatic)
+
+Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which:
+- publishes the website to `https://mpoufi21.github.io/note_making/`
+- builds `ClassNotes.apk` and attaches it to a new release on the **Releases** page. The app's Profile → "Android app" button links there.
+
+One-time GitHub settings:
+- **Settings → Pages → Build and deployment → Source: GitHub Actions**. Free GitHub accounts need the repository to be **public** for Pages.
+- Two repository secrets under **Settings → Secrets and variables → Actions** for the Android signing key (next section).
+
+### Android signing key
+
+Android only installs an update over an existing install if both are signed with the same key. The key lives only on the owner's computer (git-ignored):
+
+- `android/app/release.jks`: the key. **Back it up somewhere safe.**
+- `android/key.properties`: its password.
+
+| Secret name | Value |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | the whole content of `android/app/release.jks.base64.txt` |
+| `ANDROID_KEYSTORE_PASSWORD` | the `storePassword` value from `android/key.properties` |
+
+Without these secrets the workflow still builds, but each APK is signed with a throwaway key, and classmates would have to uninstall before every update.
+
+### Installing on Android
+
+Open the Releases page on the phone, download `ClassNotes.apk`, open it, and allow **Install unknown apps** when asked.
+
+## iPhone: why it's a home-screen web app
+
+Putting a native app on someone else's iPhone requires an Apple Developer account ($99/year) and a Mac to build it. The website is an installable web app (PWA): after **Share → Add to Home Screen** it gets its own icon and opens full screen with no browser bars.
+
+The `ios/` folder is ready if that changes: build on a Mac with `flutter build ipa` and distribute through TestFlight.
+
+## Working on the app
+
+```bash
+flutter pub get
+flutter run -d chrome            # website on your PC
+flutter run                      # on a connected Android phone
+flutter build apk --release      # APK in build/app/outputs/flutter-apk/
+flutter build web --release --base-href /note_making/
+```
+
+To point a build at a different Supabase project without editing `config.dart`:
+`--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_KEY=...`
+
+App icon: edit `tool/make_icons.mjs`, then `node tool/make_icons.mjs && dart run flutter_launcher_icons`.
+
+### Project layout
+
+- `lib/repo.dart`: every Supabase call (auth, notes, files, comments, likes, realtime)
+- `lib/screens/`: days (home), classes, note detail and comments, composer, profile and admin, sign-in
+- `lib/widgets/`: note card, like and reaction controls, shared bits
+- `lib/config.dart`: Supabase project URL and key, website and APK links
+
+## Free-tier limits
+
+- Supabase pauses a free project after **7 days with no activity**. Open the dashboard and click **Restore** to wake it. Regular class use keeps it awake.
+- Free storage: 500 MB database and 1 GB of files. Photos are resized to at most 2400 px before upload. Each file can be up to 20 MB.
+- Password-reset emails use Supabase's built-in sender, which only reaches your own team's addresses. For classmates, either set up a free SMTP sender (Authentication → Emails → SMTP, e.g. Brevo or Resend free plans), or have them make a new account.

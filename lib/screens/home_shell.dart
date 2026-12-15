@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+
+import '../config.dart';
+import 'classes_screen.dart';
+import 'days_screen.dart';
+import 'profile_screen.dart';
+
+/// Bottom navigation on phones, side rail on tablets and laptops.
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _tab = 0;
+
+  static const _destinations = [
+    (icon: Icons.calendar_today_outlined, selected: Icons.calendar_today, label: 'Days'),
+    (icon: Icons.class_outlined, selected: Icons.class_, label: 'Classes'),
+    (icon: Icons.person_outline, selected: Icons.person, label: 'Profile'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final body = IndexedStack(
+      index: _tab,
+      children: const [DaysScreen(), ClassesScreen(), ProfileScreen()],
+    );
+
+    if (width < 840) {
+      return Scaffold(
+        body: body,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: (i) => setState(() => _tab = i),
+          destinations: [
+            for (final d in _destinations)
+              NavigationDestination(
+                icon: Icon(d.icon),
+                selectedIcon: Icon(d.selected),
+                label: d.label,
+              ),
+          ],
+        ),
+      );
+    }
+
+    final scheme = Theme.of(context).colorScheme;
+    final extended = width >= 1200;
+    return Scaffold(
+      body: Row(
+        children: [
+          NavigationRail(
+            extended: extended,
+            backgroundColor: scheme.surfaceContainer,
+            selectedIndex: _tab,
+            onDestinationSelected: (i) => setState(() => _tab = i),
+            labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+            leading: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.auto_stories_rounded, color: scheme.primary, size: 32),
+                  if (extended) ...[
+                    const SizedBox(width: 10),
+                    Text(
+                      AppConfig.appName,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            destinations: [
+              for (final d in _destinations)
+                NavigationRailDestination(
+                  icon: Icon(d.icon),
+                  selectedIcon: Icon(d.selected),
+                  label: Text(d.label),
+                ),
+            ],
+          ),
+          Expanded(child: body),
+        ],
+      ),
+    );
+  }
+}
