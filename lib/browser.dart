@@ -6,6 +6,8 @@ const iosNotInstalled = false;
 
 const isIpad = false;
 
+const iosBrowser = 'Safari';
+
 const iosVersion = 0;
 
 bool takeInstallParam() => false;

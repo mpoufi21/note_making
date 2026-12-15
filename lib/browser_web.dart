@@ -12,6 +12,16 @@ final bool iosNotInstalled =
 
 final bool isIpad = !_ua.contains('iPhone') && iosNotInstalled;
 
+/// The iPhone/iPad browser, by name: 'Chrome', 'Edge', 'Firefox', or 'Safari'
+/// (also for anything else).
+final String iosBrowser = _ua.contains('CriOS')
+    ? 'Chrome'
+    : _ua.contains('EdgiOS')
+    ? 'Edge'
+    : _ua.contains('FxiOS')
+    ? 'Firefox'
+    : 'Safari';
+
 /// Safari's version (26 on iOS 26: the OS part of the user agent stopped
 /// changing at 18), or 0 when unknown.
 final int iosVersion =

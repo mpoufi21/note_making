@@ -9,7 +9,7 @@ enum PushState {
   /// This platform or browser can't receive push notifications.
   unsupported,
 
-  /// iPhone/iPad Safari: only works after Share -> Add to Home Screen.
+  /// iPhone/iPad browser: only works after Share -> Add to Home Screen.
   needsInstall,
 
   /// The person said no; only the phone's or browser's settings can undo it.

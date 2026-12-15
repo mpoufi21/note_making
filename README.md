@@ -8,7 +8,7 @@ One Flutter codebase builds:
 |---|---|---|
 | Website | `https://mpoufi21.github.io/note_making/` (GitHub Pages) | free |
 | Android | `ClassNotes.apk` from the repo's **Releases** page | free |
-| iPhone / iPad | Open the website in Safari → Share → **Add to Home Screen** (installs with its own icon and opens full screen) | free |
+| iPhone / iPad | Open the website in Safari or Chrome → Share → **Add to Home Screen** (installs with its own icon and opens full screen) | free |
 
 Backend: [Supabase](https://supabase.com) free tier (login, database, file storage, live updates). The project URL and publishable key are in [`lib/config.dart`](lib/config.dart). That key is meant to be public: it ships inside the website anyway, and the database's security rules decide who can read or change what.
 
@@ -105,7 +105,7 @@ The app checks for a newer release when it opens (at most once an hour). If ther
 
 Putting a native app on someone else's iPhone requires an Apple Developer account ($99/year) and a Mac to build it. The website is an installable web app (PWA): after **Share → Add to Home Screen** it gets its own icon and opens full screen with no browser bars.
 
-iOS doesn't let a website add itself to the Home Screen, so the site guides people through it instead. In iPhone or iPad Safari, a step-by-step screen opens on the first visit and every time the site is opened from the iPhone QR code (**Profile → Share with classmates**, which links to `…/note_making/?install`). The steps match the Safari version: on iOS 26 and later, Share is under the **⋯** button.
+iOS doesn't let a website add itself to the Home Screen, so the site guides people through it instead. On an iPhone or iPad, a step-by-step screen opens on the first visit and every time the site is opened from the iPhone QR code (**Profile → Share with classmates**, which links to `…/note_making/?install`). The steps match the browser: in Chrome, Share is at the right end of the address bar; in Safari on iOS 26 and later, it's under the **⋯** button. Edge and Firefox have Share in their menu.
 
 The `ios/` folder is ready if that changes: build on a Mac with `flutter build ipa` and distribute through TestFlight.
 

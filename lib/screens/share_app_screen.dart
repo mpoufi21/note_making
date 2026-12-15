@@ -105,7 +105,7 @@ class _ShareAppScreenState extends State<ShareAppScreen> {
                 const SizedBox(height: 6),
                 Text(
                   _iphone
-                      ? 'Opens the website in Safari with steps to add it to the Home Screen.'
+                      ? 'Opens the website with steps to add it to the Home Screen.'
                       : 'Downloads ClassNotes.apk. Open it and allow "Install unknown apps" '
                             'when asked.',
                   textAlign: TextAlign.center,

@@ -6,7 +6,7 @@ import '../config.dart';
 
 /// Step-by-step help for adding the website to an iPhone or iPad Home Screen,
 /// which websites can't do themselves. Opens by itself the first time the site
-/// is visited in iPhone Safari, and every time it's opened from the iPhone QR
+/// is visited on an iPhone, and every time it's opened from the iPhone QR
 /// code (`?install`).
 class InstallGuideScreen extends StatelessWidget {
   const InstallGuideScreen({super.key});
@@ -31,16 +31,31 @@ class InstallGuideScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final onIos = browser.iosNotInstalled;
+    final browserName = browser.iosBrowser;
+    final safari = browserName == 'Safari';
     // Safari 26 moved Share into the ⋯ menu (unless the tab bar layout is changed).
-    final menuFirst = !onIos || browser.iosVersion == 0 || browser.iosVersion >= 26;
+    final menuFirst = safari && (!onIos || browser.iosVersion == 0 || browser.iosVersion >= 26);
     final steps = <(IconData, String, String?)>[
       if (!onIos)
         (
           Icons.qr_code_2_rounded,
-          'On the iPhone, open the website in Safari',
+          'On the iPhone, open the website in Safari or Chrome',
           'Scan the iPhone QR code (Profile → Share with classmates) or go to ${AppConfig.webUrl}',
         ),
-      if (menuFirst) ...[
+      if (browserName == 'Chrome')
+        (
+          Icons.ios_share_rounded,
+          'Tap Share',
+          'The square with an arrow, at the right end of the address bar. '
+              'Not there? Tap ⋯, then Share.',
+        )
+      else if (!safari)
+        (
+          Icons.more_horiz_rounded,
+          'Open the $browserName menu, then tap Share',
+          'The ⋯ or ☰ button.',
+        )
+      else if (menuFirst) ...[
         (
           Icons.more_horiz_rounded,
           'Tap ⋯',
@@ -67,11 +82,15 @@ class InstallGuideScreen extends StatelessWidget {
       if (menuFirst)
         (Icons.toggle_on_outlined, 'Keep "Open as Web App" on, then tap Add', null)
       else
-        (Icons.check_rounded, 'Tap Add', null),
+        (
+          Icons.check_rounded,
+          'Tap Add',
+          safari ? null : 'If you see "Open as Web App", leave it on.',
+        ),
       (
         Icons.touch_app_outlined,
         'Open Class Notes from the new icon',
-        'Sign up or sign in there: the icon doesn\'t share Safari\'s sign-in.',
+        'Sign up or sign in there: the icon doesn\'t share $browserName\'s sign-in.',
       ),
     ];
 
@@ -185,7 +204,7 @@ class InstallGuideScreen extends StatelessWidget {
                     Center(
                       child: TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: Text(onIos ? 'Continue in Safari' : 'Done'),
+                        child: Text(onIos ? 'Continue in $browserName' : 'Done'),
                       ),
                     ),
                   ],
@@ -193,8 +212,9 @@ class InstallGuideScreen extends StatelessWidget {
               ),
             ),
           ),
-          // Points at Safari's own bar, just below the page, on iPhone.
-          if (onIos && !browser.isIpad)
+          // Points at Safari's own bar, just below the page, on iPhone. Other
+          // browsers' bars can be at the top or the bottom.
+          if (onIos && safari && !browser.isIpad)
             Positioned(
               bottom: 8,
               right: menuFirst ? 20 : null,
