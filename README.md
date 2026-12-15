@@ -21,8 +21,10 @@ The database setup script, `supabase/schema.sql`, is **kept only on the owner's 
 To set up a Supabase project with it:
 
 1. In the Supabase dashboard: **SQL Editor → New query**, paste the whole file, click **Run**.
-2. **Authentication → Sign In / Providers → Email**: turn **off** "Confirm email".
-   The free built-in email sender only delivers to your own team's addresses, so classmates would never get the confirmation mail. The join code is what keeps strangers out.
+2. **Emails (sign-up confirmation and password reset)**: Supabase's built-in sender only delivers to your own team's addresses, 2 emails an hour. Connect a free [Brevo](https://www.brevo.com/) account (300 emails a day) instead:
+   - In Brevo, verify a sender address (**Settings → Senders, Domains, IPs → Senders**), then generate an **SMTP key** (**Settings → SMTP & API → SMTP**). Use the SMTP key, not an API key.
+   - In Supabase, **Authentication → Emails → SMTP Settings → Enable custom SMTP**: host `smtp-relay.brevo.com`, port `587`, username = the Brevo SMTP login (`…@smtp-brevo.com`), password = the SMTP key, sender = the verified address, sender name `Class Notes`.
+   - Keep **Authentication → Sign In / Providers → Email → "Confirm email"** on. The join code keeps strangers out; confirmation makes sure each address is real, so password-reset emails reach it.
 3. **Authentication → URL Configuration**:
    - Site URL: `https://mpoufi21.github.io/note_making/`
    - Redirect URLs: add `https://mpoufi21.github.io/note_making/**`, plus `http://localhost:*/**` for testing on a PC.
@@ -97,4 +99,4 @@ App icon: edit `tool/make_icons.mjs`, then `node tool/make_icons.mjs && dart run
 
 - Supabase pauses a free project after **7 days with no activity**. Open the dashboard and click **Restore** to wake it. Regular class use keeps it awake.
 - Free storage: 500 MB database and 1 GB of files. Photos are resized to at most 2400 px before upload. Each file can be up to 20 MB.
-- Password-reset emails use Supabase's built-in sender, which only reaches your own team's addresses. For classmates, either set up a free SMTP sender (Authentication → Emails → SMTP, e.g. Brevo or Resend free plans), or have them make a new account.
+- Auth emails go through Brevo's free plan: 300 a day. Supabase allows 30 auth emails an hour by default (**Authentication → Rate Limits**).
