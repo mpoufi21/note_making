@@ -201,30 +201,7 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
                 const SectionHeader('Appearance'),
-                ValueListenableBuilder(
-                  valueListenable: ThemeController.mode,
-                  builder: (context, mode, _) => SegmentedButton<ThemeMode>(
-                    segments: const [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        icon: Icon(Icons.brightness_auto_outlined),
-                        label: Text('Auto'),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        icon: Icon(Icons.light_mode_outlined),
-                        label: Text('Light'),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        icon: Icon(Icons.dark_mode_outlined),
-                        label: Text('Dark'),
-                      ),
-                    ],
-                    selected: {mode},
-                    onSelectionChanged: (s) => ThemeController.set(s.first),
-                  ),
-                ),
+                const _AppearancePicker(),
                 if (me.isAdmin) ...[
                   const SectionHeader('Admin'),
                   _Group(
@@ -588,6 +565,139 @@ class _MembersScreenState extends State<_MembersScreen> {
           ],
         ),
       },
+    );
+  }
+}
+
+/// One preview tile per [Appearance], painted in that look's own colours.
+class _AppearancePicker extends StatelessWidget {
+  const _AppearancePicker();
+
+  static const _options = [
+    (Appearance.system, 'Auto'),
+    (Appearance.light, 'Light'),
+    (Appearance.dark, 'Dark'),
+    (Appearance.pop, 'Girly pop'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: ThemeController.mode,
+      builder: (context, mode, _) => Row(
+        children: [
+          for (final (value, label) in _options)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: _AppearanceTile(
+                  label: label,
+                  schemes: switch (value) {
+                    Appearance.system => [paperScheme, inkScheme],
+                    Appearance.light => [paperScheme],
+                    Appearance.dark => [inkScheme],
+                    Appearance.pop => [popScheme],
+                  },
+                  selected: mode == value,
+                  onTap: () => ThemeController.set(value),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AppearanceTile extends StatelessWidget {
+  const _AppearanceTile({
+    required this.label,
+    required this.schemes,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final List<ColorScheme> schemes;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final radius = BorderRadius.circular(16);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Column(
+          children: [
+            Container(
+              height: 64,
+              clipBehavior: Clip.antiAlias,
+              decoration: ShapeDecoration(
+                shape: RoundedRectangleBorder(
+                  borderRadius: radius,
+                  side: BorderSide(
+                    color: selected ? scheme.primary : scheme.outlineVariant,
+                    width: selected ? 2.5 : 1,
+                  ),
+                ),
+              ),
+              child: Stack(
+                children: [
+                  Row(
+                    children: [
+                      for (final s in schemes)
+                        Expanded(
+                          child: ColoredBox(
+                            color: s.surface,
+                            child: Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    for (final c in [s.primary, s.secondary, s.tertiary])
+                                      Container(
+                                        width: 12,
+                                        height: 12,
+                                        margin: const EdgeInsets.symmetric(horizontal: 2),
+                                        decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (selected)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Icon(Icons.check_circle, size: 16, color: scheme.primary),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                color: selected ? scheme.primary : scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

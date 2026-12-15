@@ -5,9 +5,59 @@ import 'package:shared_preferences/shared_preferences.dart';
 const kPaper = Color(0xFFF6F4F0);
 const kInk = Color(0xFF1C1B19);
 
-/// Light mode is ink on paper; dark mode turns it around. Everything else
-/// (chips, menus, dialogs) gets warm greys from the same paper tone.
-ColorScheme _scheme(Brightness brightness) {
+/// The app's looks, picked on the Profile tab.
+enum Appearance {
+  system,
+  light,
+  dark,
+  pop;
+
+  ThemeMode get themeMode => switch (this) {
+    Appearance.system => ThemeMode.system,
+    Appearance.light || Appearance.pop => ThemeMode.light,
+    Appearance.dark => ThemeMode.dark,
+  };
+}
+
+/// Ink text on the logo's paper, with terracotta as the main accent
+/// (buttons, selected day, new-note button), sage for selections
+/// (filters, tabs) and ochre as a third touch.
+final paperScheme = _classic(Brightness.light);
+
+/// The paper scheme turned around for dark mode.
+final inkScheme = _classic(Brightness.dark);
+
+/// "Girly pop": hot pink, violet and mint on blush.
+final popScheme =
+    ColorScheme.fromSeed(
+      seedColor: const Color(0xFFD12673),
+      dynamicSchemeVariant: DynamicSchemeVariant.vibrant,
+    ).copyWith(
+      primary: const Color(0xFFD12673),
+      onPrimary: Colors.white,
+      primaryContainer: const Color(0xFFFFD3E6),
+      onPrimaryContainer: const Color(0xFF5E0B36),
+      secondary: const Color(0xFF7C4DEB),
+      onSecondary: Colors.white,
+      secondaryContainer: const Color(0xFFEADFFF),
+      onSecondaryContainer: const Color(0xFF321870),
+      tertiary: const Color(0xFF0B8A7C),
+      onTertiary: Colors.white,
+      tertiaryContainer: const Color(0xFFC8F4EA),
+      onTertiaryContainer: const Color(0xFF00382F),
+      surface: const Color(0xFFFFF1F7),
+      onSurface: const Color(0xFF3B1033),
+      onSurfaceVariant: const Color(0xFF7D4A6C),
+      surfaceContainerLowest: Colors.white,
+      surfaceContainerLow: const Color(0xFFFFF9FC),
+      surfaceContainer: const Color(0xFFFFE8F2),
+      surfaceContainerHigh: const Color(0xFFFFDFED),
+      surfaceContainerHighest: const Color(0xFFFBD5E7),
+      outline: const Color(0xFFB07A9C),
+      outlineVariant: const Color(0xFFF4C6DD),
+    );
+
+ColorScheme _classic(Brightness brightness) {
   final base = ColorScheme.fromSeed(
     seedColor: const Color(0xFF8C8373),
     brightness: brightness,
@@ -15,12 +65,18 @@ ColorScheme _scheme(Brightness brightness) {
   );
   return switch (brightness) {
     Brightness.light => base.copyWith(
-      primary: kInk,
-      onPrimary: kPaper,
-      primaryContainer: const Color(0xFFE6E1D7),
-      onPrimaryContainer: kInk,
-      secondaryContainer: const Color(0xFFE6E1D7),
-      onSecondaryContainer: kInk,
+      primary: const Color(0xFFB4593A),
+      onPrimary: Colors.white,
+      primaryContainer: const Color(0xFFF6D9CB),
+      onPrimaryContainer: const Color(0xFF4A1D0E),
+      secondary: const Color(0xFF5B7A5D),
+      onSecondary: Colors.white,
+      secondaryContainer: const Color(0xFFDAE5D4),
+      onSecondaryContainer: const Color(0xFF1F3322),
+      tertiary: const Color(0xFF94681A),
+      onTertiary: Colors.white,
+      tertiaryContainer: const Color(0xFFF3E3BF),
+      onTertiaryContainer: const Color(0xFF3D2A05),
       surface: kPaper,
       onSurface: kInk,
       surfaceContainerLowest: const Color(0xFFFFFFFF),
@@ -31,12 +87,18 @@ ColorScheme _scheme(Brightness brightness) {
       outlineVariant: const Color(0xFFDDD8CE),
     ),
     Brightness.dark => base.copyWith(
-      primary: kPaper,
-      onPrimary: kInk,
-      primaryContainer: const Color(0xFF3B3934),
-      onPrimaryContainer: kPaper,
-      secondaryContainer: const Color(0xFF3B3934),
-      onSecondaryContainer: kPaper,
+      primary: const Color(0xFFEFA587),
+      onPrimary: const Color(0xFF4A1D0E),
+      primaryContainer: const Color(0xFF6A3220),
+      onPrimaryContainer: const Color(0xFFFFDBCB),
+      secondary: const Color(0xFFB3CCAE),
+      onSecondary: const Color(0xFF1F3322),
+      secondaryContainer: const Color(0xFF34483A),
+      onSecondaryContainer: const Color(0xFFD5E8CF),
+      tertiary: const Color(0xFFE5C17A),
+      onTertiary: const Color(0xFF3D2A05),
+      tertiaryContainer: const Color(0xFF5A4314),
+      onTertiaryContainer: const Color(0xFFFBE6BD),
       surface: const Color(0xFF1A1917),
       onSurface: const Color(0xFFEDEAE4),
       surfaceContainerLowest: const Color(0xFF141311),
@@ -49,8 +111,7 @@ ColorScheme _scheme(Brightness brightness) {
   };
 }
 
-ThemeData buildTheme(Brightness brightness) {
-  final scheme = _scheme(brightness);
+ThemeData buildTheme(ColorScheme scheme) {
   final radius = BorderRadius.circular(14);
   return ThemeData(
     useMaterial3: true,
@@ -117,24 +178,23 @@ ThemeData buildTheme(Brightness brightness) {
     bottomSheetTheme: const BottomSheetThemeData(showDragHandle: true),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: scheme.surfaceContainer,
-      indicatorColor: scheme.primaryContainer,
       height: 68,
     ),
     dividerTheme: DividerThemeData(color: scheme.outlineVariant.withValues(alpha: 0.5)),
   );
 }
 
-/// Light / dark / system preference, remembered on the device.
+/// The chosen [Appearance], remembered on the device.
 abstract final class ThemeController {
   static const _key = 'theme_mode';
-  static final mode = ValueNotifier(ThemeMode.system);
+  static final mode = ValueNotifier(Appearance.system);
 
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    mode.value = ThemeMode.values.asNameMap()[prefs.getString(_key)] ?? ThemeMode.system;
+    mode.value = Appearance.values.asNameMap()[prefs.getString(_key)] ?? Appearance.system;
   }
 
-  static Future<void> set(ThemeMode value) async {
+  static Future<void> set(Appearance value) async {
     mode.value = value;
     await (await SharedPreferences.getInstance()).setString(_key, value.name);
   }
