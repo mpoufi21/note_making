@@ -80,14 +80,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       );
     }
 
-    final scheme = Theme.of(context).colorScheme;
     final extended = width >= 1200;
     return Scaffold(
       body: Row(
         children: [
           NavigationRail(
             extended: extended,
-            backgroundColor: scheme.surfaceContainer,
             selectedIndex: _tab,
             onDestinationSelected: (i) => setState(() => _tab = i),
             labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,

@@ -89,7 +89,9 @@ class _ClassNotesAppState extends State<ClassNotesApp> {
           title: AppConfig.appName,
           navigatorKey: _navigatorKey,
           debugShowCheckedModeBanner: false,
-          theme: buildTheme(mode == Appearance.pop ? popScheme : paperScheme),
+          theme: mode == Appearance.pop
+              ? buildTheme(popScheme, pop: popStyle)
+              : buildTheme(paperScheme),
           darkTheme: buildTheme(inkScheme),
           themeMode: mode.themeMode,
           home: !AppConfig.isConfigured

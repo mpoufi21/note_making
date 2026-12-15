@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../app_state.dart';
 import '../models.dart';
 import '../repo.dart';
+import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 import '../widgets/note_card.dart';
@@ -403,6 +404,8 @@ class _DayCell extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final classDay = classColors.isNotEmpty;
+    final pop = theme.extension<PopStyle>();
+    final gradient = selected ? pop?.accent : null;
     final fg = selected
         ? scheme.onPrimary
         : classDay
@@ -415,7 +418,10 @@ class _DayCell extends StatelessWidget {
         color: selected
             ? scheme.primary
             : classDay
-            ? scheme.primaryContainer.withValues(alpha: 0.45)
+            // Over the Girly pop gradient a pink tint disappears; use frosted white.
+            ? pop == null
+                  ? scheme.primaryContainer.withValues(alpha: 0.45)
+                  : scheme.surfaceContainerLowest.withValues(alpha: 0.6)
             : Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -423,53 +429,58 @@ class _DayCell extends StatelessWidget {
               ? BorderSide(color: scheme.primary, width: 1.5)
               : BorderSide.none,
         ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Column(
-              children: [
-                Text(
-                  kWeekdayShort[day.weekday - 1],
-                  style: theme.textTheme.labelSmall?.copyWith(color: fg),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${day.day}',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: fg,
-                    fontWeight: classDay || selected ? FontWeight.w800 : FontWeight.w500,
+        child: Ink(
+          decoration: gradient == null
+              ? null
+              : BoxDecoration(gradient: gradient, borderRadius: BorderRadius.circular(16)),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Column(
+                children: [
+                  Text(
+                    kWeekdayShort[day.weekday - 1],
+                    style: theme.textTheme.labelSmall?.copyWith(color: fg),
                   ),
-                ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  height: 6,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (final c in classColors.take(3))
-                        Container(
-                          width: 6,
-                          height: 6,
-                          margin: const EdgeInsets.symmetric(horizontal: 1),
-                          decoration: BoxDecoration(
-                            color: selected ? scheme.onPrimary : c,
-                            shape: BoxShape.circle,
+                  const SizedBox(height: 4),
+                  Text(
+                    '${day.day}',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: fg,
+                      fontWeight: classDay || selected ? FontWeight.w800 : FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    height: 6,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (final c in classColors.take(3))
+                          Container(
+                            width: 6,
+                            height: 6,
+                            margin: const EdgeInsets.symmetric(horizontal: 1),
+                            decoration: BoxDecoration(
+                              color: selected ? scheme.onPrimary : c,
+                              shape: BoxShape.circle,
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Icon(
-                  Icons.sticky_note_2_rounded,
-                  size: 12,
-                  color: hasNotes
-                      ? (selected ? scheme.onPrimary : scheme.primary)
-                      : Colors.transparent,
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Icon(
+                    Icons.sticky_note_2_rounded,
+                    size: 12,
+                    color: hasNotes
+                        ? (selected ? scheme.onPrimary : scheme.primary)
+                        : Colors.transparent,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

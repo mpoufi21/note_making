@@ -598,6 +598,7 @@ class _AppearancePicker extends StatelessWidget {
                     Appearance.dark => [inkScheme],
                     Appearance.pop => [popScheme],
                   },
+                  pop: value == Appearance.pop,
                   selected: mode == value,
                   onTap: () => ThemeController.set(value),
                 ),
@@ -615,12 +616,24 @@ class _AppearanceTile extends StatelessWidget {
     required this.schemes,
     required this.selected,
     required this.onTap,
+    this.pop = false,
   });
 
   final String label;
   final List<ColorScheme> schemes;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Previews the Girly pop gradient instead of a flat colour.
+  final bool pop;
+
+  Widget _backdrop(ColorScheme s, Widget child) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: pop ? null : s.surface,
+      gradient: pop ? popStyle.backdrop : null,
+    ),
+    child: child,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -653,9 +666,9 @@ class _AppearanceTile extends StatelessWidget {
                     children: [
                       for (final s in schemes)
                         Expanded(
-                          child: ColoredBox(
-                            color: s.surface,
-                            child: Center(
+                          child: _backdrop(
+                            s,
+                            Center(
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Row(
