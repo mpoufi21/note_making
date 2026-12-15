@@ -13,6 +13,7 @@ import 'app_state.dart';
 import 'config.dart';
 import 'models.dart';
 import 'repo.dart';
+import 'theme.dart';
 import 'util.dart';
 
 enum ExportFormat {
@@ -39,7 +40,7 @@ Future<void> downloadNote(
       final data = _ExportData(
         note: note,
         className: schoolClass?.name ?? 'Deleted class',
-        accent: schoolClass?.color ?? const Color(0xFF5B5BD6),
+        accent: schoolClass?.color ?? kInk,
         comments: _threaded(comments ?? await Repo.comments(note.id)),
         images: [for (final img in await Future.wait(note.images.map(_loadImage))) ?img],
       );

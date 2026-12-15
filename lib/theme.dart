@@ -1,10 +1,56 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const kBrandColor = Color(0xFF5B5BD6);
+/// The logo's colours: black ink drawn on warm paper.
+const kPaper = Color(0xFFF6F4F0);
+const kInk = Color(0xFF1C1B19);
+
+/// Light mode is ink on paper; dark mode turns it around. Everything else
+/// (chips, menus, dialogs) gets warm greys from the same paper tone.
+ColorScheme _scheme(Brightness brightness) {
+  final base = ColorScheme.fromSeed(
+    seedColor: const Color(0xFF8C8373),
+    brightness: brightness,
+    dynamicSchemeVariant: DynamicSchemeVariant.neutral,
+  );
+  return switch (brightness) {
+    Brightness.light => base.copyWith(
+      primary: kInk,
+      onPrimary: kPaper,
+      primaryContainer: const Color(0xFFE6E1D7),
+      onPrimaryContainer: kInk,
+      secondaryContainer: const Color(0xFFE6E1D7),
+      onSecondaryContainer: kInk,
+      surface: kPaper,
+      onSurface: kInk,
+      surfaceContainerLowest: const Color(0xFFFFFFFF),
+      surfaceContainerLow: const Color(0xFFFCFBF8),
+      surfaceContainer: const Color(0xFFF0EDE7),
+      surfaceContainerHigh: const Color(0xFFEAE6DF),
+      surfaceContainerHighest: const Color(0xFFE4DFD6),
+      outlineVariant: const Color(0xFFDDD8CE),
+    ),
+    Brightness.dark => base.copyWith(
+      primary: kPaper,
+      onPrimary: kInk,
+      primaryContainer: const Color(0xFF3B3934),
+      onPrimaryContainer: kPaper,
+      secondaryContainer: const Color(0xFF3B3934),
+      onSecondaryContainer: kPaper,
+      surface: const Color(0xFF1A1917),
+      onSurface: const Color(0xFFEDEAE4),
+      surfaceContainerLowest: const Color(0xFF141311),
+      surfaceContainerLow: const Color(0xFF211F1D),
+      surfaceContainer: const Color(0xFF252321),
+      surfaceContainerHigh: const Color(0xFF2E2C29),
+      surfaceContainerHighest: const Color(0xFF383633),
+      outlineVariant: const Color(0xFF45423D),
+    ),
+  };
+}
 
 ThemeData buildTheme(Brightness brightness) {
-  final scheme = ColorScheme.fromSeed(seedColor: kBrandColor, brightness: brightness);
+  final scheme = _scheme(brightness);
   final radius = BorderRadius.circular(14);
   return ThemeData(
     useMaterial3: true,

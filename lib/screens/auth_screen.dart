@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../config.dart';
 import '../repo.dart';
-import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 
@@ -110,17 +109,7 @@ class _AuthScreenState extends State<AuthScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.lerp(kBrandColor, scheme.surface, 0.15)!,
-              Color.lerp(const Color(0xFF8E4EC6), scheme.surface, 0.25)!,
-            ],
-          ),
-        ),
+      body: SizedBox.expand(
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -133,7 +122,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(24),
                         boxShadow: const [
-                          BoxShadow(color: Colors.black26, blurRadius: 24, offset: Offset(0, 8)),
+                          BoxShadow(color: Colors.black12, blurRadius: 20, offset: Offset(0, 6)),
                         ],
                       ),
                       child: const AppLogo(size: 92),
@@ -143,7 +132,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       AppConfig.appName,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineMedium?.copyWith(
-                        color: Colors.white,
+                        color: scheme.onSurface,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -151,11 +140,10 @@ class _AuthScreenState extends State<AuthScreen> {
                     Text(
                       'Every class, every day: shared notes in one place.',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white70),
+                      style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 28),
                     Card(
-                      color: scheme.surface,
                       child: Padding(
                         padding: const EdgeInsets.all(22),
                         child: Form(

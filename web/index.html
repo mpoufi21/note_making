@@ -8,7 +8,8 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Shared class notes for classmates, organized by class and day.">
-  <meta name="theme-color" content="#5B5BD6">
+  <meta name="theme-color" content="#F6F4F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1A1917" media="(prefers-color-scheme: dark)">
 
   <!-- Installable on iPhone: Share -> Add to Home Screen -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -27,14 +28,18 @@
     #loading {
       position: fixed; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 20px;
-      background: linear-gradient(135deg, #5B5BD6, #8E4EC6);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff;
+      background: #F6F4F0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1C1B19;
     }
-    #loading img { width: 88px; height: 88px; border-radius: 22px; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
-    #loading .bar { width: 120px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.25); overflow: hidden; }
+    #loading img { width: 88px; height: 88px; border-radius: 22px; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+    #loading .bar { width: 120px; height: 4px; border-radius: 2px; background: rgba(28,27,25,.15); overflow: hidden; }
     #loading .bar::after {
-      content: ""; display: block; width: 40%; height: 100%; border-radius: 2px; background: #fff;
+      content: ""; display: block; width: 40%; height: 100%; border-radius: 2px; background: currentColor;
       animation: slide 1.1s ease-in-out infinite;
+    }
+    @media (prefers-color-scheme: dark) {
+      #loading { background: #1A1917; color: #EDEAE4; }
+      #loading .bar { background: rgba(237,234,228,.15); }
     }
     @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
   </style>
