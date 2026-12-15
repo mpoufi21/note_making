@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -12,6 +11,7 @@ import '../repo.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import 'install_guide_screen.dart';
 import 'manage_classes_screen.dart';
 import 'notifications_screen.dart';
 import 'share_app_screen.dart';
@@ -291,7 +291,10 @@ class ProfileScreen extends StatelessWidget {
                       title: const Text('iPhone / iPad'),
                       subtitle: const Text('Add the website to your Home Screen'),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () => _showIosInstall(context),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const InstallGuideScreen()),
+                      ),
                     ),
                     ListTile(
                       leading: const Icon(Icons.qr_code_2_rounded),
@@ -468,51 +471,6 @@ Future<void> _showJoinCode(BuildContext context) async {
   } catch (e) {
     if (context.mounted) showError(context, e);
   }
-}
-
-void _showIosInstall(BuildContext context) {
-  final steps = [
-    if (!kIsWeb) 'On your iPhone, open ${AppConfig.webUrl} in Safari.',
-    'Tap the Share button (square with an arrow).',
-    'Scroll down and tap "Add to Home Screen".',
-    'Tap "Add". The app now has its own icon and opens full screen.',
-  ];
-  showDialog<void>(
-    context: context,
-    builder: (c) => AlertDialog(
-      icon: const Icon(Icons.phone_iphone),
-      title: const Text('Install on iPhone'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < steps.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CircleAvatar(
-                    radius: 11,
-                    child: Text('${i + 1}', style: const TextStyle(fontSize: 12)),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(steps[i])),
-                ],
-              ),
-            ),
-        ],
-      ),
-      actions: [
-        if (!kIsWeb)
-          TextButton(
-            onPressed: () => Clipboard.setData(const ClipboardData(text: AppConfig.webUrl)),
-            child: const Text('Copy link'),
-          ),
-        FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Got it')),
-      ],
-    ),
-  );
 }
 
 class _MembersScreen extends StatefulWidget {

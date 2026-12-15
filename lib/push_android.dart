@@ -17,8 +17,6 @@ var _ready = false;
 
 bool get supported => _ready;
 
-bool get needsInstall => false;
-
 Future<void> init({
   required void Function(String noteId) onOpen,
   required void Function(String token) onNewToken,

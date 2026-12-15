@@ -8,6 +8,7 @@ import '../push.dart';
 import '../repo.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import 'install_guide_screen.dart';
 import 'note_detail_screen.dart';
 
 const _likeRed = Color(0xFFE5484D);
@@ -117,12 +118,16 @@ class _PushTile extends StatelessWidget {
           value: state == PushState.on,
           onChanged: (on) => _set(context, on),
         ),
-        PushState.needsInstall => const ListTile(
-          leading: Icon(Icons.ios_share),
-          title: Text('Add Class Notes to your Home Screen'),
-          subtitle: Text(
-            'iPhone only allows notifications for the installed app: tap Share, '
-            'then Add to Home Screen, and turn them on there.',
+        PushState.needsInstall => ListTile(
+          leading: const Icon(Icons.ios_share),
+          title: const Text('Add Class Notes to your Home Screen'),
+          subtitle: const Text(
+            'iPhone only allows notifications for the installed app. Tap to see how.',
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const InstallGuideScreen()),
           ),
         ),
         PushState.blocked => ListTile(

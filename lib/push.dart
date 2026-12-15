@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'browser.dart' if (dart.library.js_interop) 'browser_web.dart' as browser;
 import 'push_android.dart' if (dart.library.js_interop) 'push_web.dart' as device;
 import 'repo.dart';
 
@@ -107,7 +108,8 @@ abstract final class Push {
   static PushState _stateFor(String permission) => switch (permission) {
     'granted' || 'default' => PushState.off,
     'denied' => PushState.blocked,
-    _ => device.needsInstall ? PushState.needsInstall : PushState.unsupported,
+    // iPhone and iPad only offer push to sites added to the Home Screen.
+    _ => browser.iosNotInstalled ? PushState.needsInstall : PushState.unsupported,
   };
 
   static Future<void> _register() async {

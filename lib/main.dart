@@ -9,6 +9,7 @@ import 'push.dart';
 import 'repo.dart';
 import 'screens/auth_screen.dart';
 import 'screens/home_shell.dart';
+import 'screens/install_guide_screen.dart';
 import 'screens/profile_screen.dart';
 import 'theme.dart';
 import 'util.dart';
@@ -44,6 +45,9 @@ class _ClassNotesAppState extends State<ClassNotesApp> {
   void initState() {
     super.initState();
     if (!AppConfig.isConfigured) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_navigatorKey.currentState case final nav?) InstallGuideScreen.maybeShow(nav);
+    });
     _setUser(Repo.session?.user.id);
     _sub = Repo.authChanges.listen(
       (state) {

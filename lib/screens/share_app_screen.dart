@@ -22,7 +22,8 @@ class _ShareAppScreenState extends State<ShareAppScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final link = _iphone ? AppConfig.webUrl : AppConfig.apkDownloadUrl;
+    // `?install` opens the Home Screen guide straight away.
+    final link = _iphone ? '${AppConfig.webUrl}?install' : AppConfig.apkDownloadUrl;
     return Scaffold(
       appBar: AppBar(title: const Text('Share the app')),
       body: Center(
@@ -104,8 +105,7 @@ class _ShareAppScreenState extends State<ShareAppScreen> {
                 const SizedBox(height: 6),
                 Text(
                   _iphone
-                      ? 'Opens the website in Safari. Tap Share, then "Add to Home Screen", '
-                            'and sign up from the new icon.'
+                      ? 'Opens the website in Safari with steps to add it to the Home Screen.'
                       : 'Downloads ClassNotes.apk. Open it and allow "Install unknown apps" '
                             'when asked.',
                   textAlign: TextAlign.center,

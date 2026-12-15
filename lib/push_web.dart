@@ -17,11 +17,6 @@ bool get supported =>
     globalContext.has('PushManager') &&
     globalContext.has('Notification');
 
-/// iPhone and iPad Safari only offer push to sites added to the Home Screen.
-bool get needsInstall =>
-    RegExp('iPhone|iPad|iPod').hasMatch(_navigator.userAgent) &&
-    !web.window.matchMedia('(display-mode: standalone)').matches;
-
 Future<void> init({
   required void Function(String noteId) onOpen,
   required void Function(String token) onNewToken,
