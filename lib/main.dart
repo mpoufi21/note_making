@@ -149,7 +149,7 @@ class _NotConfiguredScreen extends StatelessWidget {
         title: 'Almost there',
         message:
             'Add your Supabase URL and key to lib/config.dart, '
-            'then rebuild the app. See README.md, step 1.',
+            'then rebuild the app. See DEVELOPMENT.md, Backend setup.',
       ),
     );
   }
