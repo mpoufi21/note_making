@@ -2,15 +2,29 @@ import 'package:flutter/material.dart';
 
 import '../export.dart';
 import '../models.dart';
+import '../translation.dart';
 
 /// Download icon that offers the note as a PDF or a Word document.
 class DownloadNoteButton extends StatelessWidget {
-  const DownloadNoteButton({super.key, required this.note, this.comments, this.compact = false});
+  const DownloadNoteButton({
+    super.key,
+    required this.note,
+    this.comments,
+    this.translation,
+    this.commentTranslations = const {},
+    this.compact = false,
+  });
 
   final Note note;
 
   /// Already-loaded comments; fetched on demand when null.
   final List<Comment>? comments;
+
+  /// The note's translation shown on screen, used in the file instead of the original.
+  final Translated? translation;
+
+  /// Comment translations shown on screen, by comment id.
+  final Map<String, Translated> commentTranslations;
   final bool compact;
 
   @override
@@ -23,7 +37,14 @@ class DownloadNoteButton extends StatelessWidget {
         color: compact ? Theme.of(context).colorScheme.onSurfaceVariant : null,
       ),
       style: compact ? IconButton.styleFrom(visualDensity: VisualDensity.compact) : null,
-      onSelected: (format) => downloadNote(context, note, format, comments: comments),
+      onSelected: (format) => downloadNote(
+        context,
+        note,
+        format,
+        comments: comments,
+        translation: translation,
+        commentTranslations: commentTranslations,
+      ),
       itemBuilder: (_) => const [
         PopupMenuItem(
           value: ExportFormat.pdf,

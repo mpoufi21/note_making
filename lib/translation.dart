@@ -17,10 +17,13 @@ String languageName(String code) =>
 sealed class TranslationResult {}
 
 final class Translated extends TranslationResult {
-  Translated(this.from, this.texts);
+  Translated(this.from, this.to, this.texts);
 
   /// Detected language of the original.
   final String from;
+
+  /// Language it was translated into.
+  final String to;
 
   /// Same order as asked: `[title, body]` for a note, `[body]` for a comment.
   final List<String> texts;
@@ -96,7 +99,7 @@ abstract final class Translation {
       return NotTranslated(quotaUsedUp: false);
     }
     return switch (data['status']) {
-      'ok' => Translated(data['from'] as String, List<String>.from(data['texts'] as List)),
+      'ok' => Translated(data['from'] as String, to, List<String>.from(data['texts'] as List)),
       'same' => AlreadyInLanguage(data['from'] as String),
       _ => NotTranslated(quotaUsedUp: data['reason'] == 'quota'),
     };

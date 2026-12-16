@@ -6,7 +6,7 @@ How to download the app and sign in is in [README.md](README.md). This file cove
 
 Classmates sign in and share notes for each **class** and **class day**. Notes can hold text, photos, and PDFs or other files. Each note has threaded comments, likes, and emoji reactions, and updates show up live for everyone.
 
-Any note or comment can be translated into Greek, English or Italian: the translate icon next to a note's title, or **Translate** under a comment. Only the text is translated, for the person who asked; nothing is saved.
+Any note or comment can be translated into Greek, English or Italian: the translate icon next to a note's title, or **Translate** under a comment. Only the text is translated, for the person who asked; nothing is saved. Downloading a note while it's translated gives the PDF or Word file in that language (title, text, and any comments translated on screen), marked "Translated from Greek to English".
 
 The first time someone signs in on a device, a short swipe-through tour explains the app (admins get an extra page about classes and the join code). It can be replayed any time from **Profile → App tour**.
 

@@ -29,6 +29,10 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
   late Note? _note = widget.initial;
   List<Comment>? _comments;
   bool _deleted = false;
+
+  /// Translations shown instead of the original until "Show original"; downloads use them too.
+  Translated? _noteTranslation;
+  final _commentTranslations = <String, Translated>{};
   Object? _error;
 
   final _input = TextEditingController();
@@ -78,6 +82,8 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
       ).wait;
       if (!mounted) return;
       setState(() {
+        // Edited: the translation no longer matches.
+        if (note?.updatedAt != _note?.updatedAt) _noteTranslation = null;
         _note = note;
         _deleted = note == null;
         _comments = comments;
@@ -108,6 +114,14 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
       if (mounted) setState(() => _sending = false);
     }
   }
+
+  void _showCommentTranslation(String id, Translated? t) => setState(() {
+    if (t == null) {
+      _commentTranslations.remove(id);
+    } else {
+      _commentTranslations[id] = t;
+    }
+  });
 
   void _startReply(Comment c) {
     setState(() => _replyTo = c);
@@ -183,7 +197,12 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
       appBar: AppBar(
         title: const Text('Note'),
         actions: [
-          DownloadNoteButton(note: note, comments: _comments),
+          DownloadNoteButton(
+            note: note,
+            comments: _comments,
+            translation: _noteTranslation,
+            commentTranslations: _commentTranslations,
+          ),
           if (canEdit)
             PopupMenuButton<String>(
               onSelected: (v) => v == 'edit' ? _edit(note) : _delete(note),
@@ -209,7 +228,12 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                 children: [
                   MaxWidth(
-                    child: _NoteBody(note: note, schoolClass: app.classById(note.classId)),
+                    child: _NoteBody(
+                      note: note,
+                      schoolClass: app.classById(note.classId),
+                      translation: _noteTranslation,
+                      onTranslation: (t) => setState(() => _noteTranslation = t),
+                    ),
                   ),
                   MaxWidth(child: _commentsSection(app)),
                 ],
@@ -255,8 +279,9 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
           ),
         for (final root in roots) ...[
           _CommentTile(
-            key: ValueKey(root.id),
             comment: root,
+            translation: _commentTranslations[root.id],
+            onTranslation: (t) => _showCommentTranslation(root.id, t),
             canDelete: root.author.id == Repo.uid || app.isAdmin,
             onReply: () => _startReply(root),
             onDelete: () => _deleteComment(root),
@@ -265,8 +290,9 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
             Padding(
               padding: const EdgeInsets.only(left: 46),
               child: _CommentTile(
-                key: ValueKey(r.id),
                 comment: r,
+                translation: _commentTranslations[r.id],
+                onTranslation: (t) => _showCommentTranslation(r.id, t),
                 small: true,
                 canDelete: r.author.id == Repo.uid || app.isAdmin,
                 onReply: () => _startReply(r),
@@ -364,33 +390,24 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
   }
 }
 
-class _NoteBody extends StatefulWidget {
-  const _NoteBody({required this.note, required this.schoolClass});
+class _NoteBody extends StatelessWidget {
+  const _NoteBody({
+    required this.note,
+    required this.schoolClass,
+    required this.translation,
+    required this.onTranslation,
+  });
 
   final Note note;
   final SchoolClass? schoolClass;
 
-  @override
-  State<_NoteBody> createState() => _NoteBodyState();
-}
-
-class _NoteBodyState extends State<_NoteBody> {
-  /// Shown instead of the original title and text until "Show original".
-  Translated? _shown;
-
-  @override
-  void didUpdateWidget(_NoteBody old) {
-    super.didUpdateWidget(old);
-    // Edited: the translation no longer matches.
-    if (old.note.id != widget.note.id || old.note.updatedAt != widget.note.updatedAt) {
-      _shown = null;
-    }
-  }
+  /// Shown instead of the original title and text; null shows the original.
+  final Translated? translation;
+  final ValueChanged<Translated?> onTranslation;
 
   @override
   Widget build(BuildContext context) {
-    final note = widget.note;
-    final shown = _shown;
+    final shown = translation;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final images = note.images.toList();
@@ -404,7 +421,7 @@ class _NoteBodyState extends State<_NoteBody> {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            ClassTag(schoolClass: widget.schoolClass),
+            ClassTag(schoolClass: schoolClass),
             Text(
               longDate(note.classDate),
               style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant),
@@ -426,12 +443,12 @@ class _NoteBodyState extends State<_NoteBody> {
               id: note.id,
               version: note.updatedAt.toIso8601String(),
               texts: [note.title, note.body],
-              onTranslated: (t) => setState(() => _shown = t),
+              onTranslated: onTranslation,
             ),
           ],
         ),
         if (shown != null)
-          TranslatedLabel(from: shown.from, onShowOriginal: () => setState(() => _shown = null)),
+          TranslatedLabel(from: shown.from, onShowOriginal: () => onTranslation(null)),
         const SizedBox(height: 14),
         Row(
           children: [
@@ -614,10 +631,11 @@ Future<void> openAttachment(BuildContext context, Attachment a) async {
   }
 }
 
-class _CommentTile extends StatefulWidget {
+class _CommentTile extends StatelessWidget {
   const _CommentTile({
-    super.key,
     required this.comment,
+    required this.translation,
+    required this.onTranslation,
     required this.canDelete,
     required this.onReply,
     required this.onDelete,
@@ -625,24 +643,18 @@ class _CommentTile extends StatefulWidget {
   });
 
   final Comment comment;
+
+  /// Shown instead of the original text; null shows the original.
+  final Translated? translation;
+  final ValueChanged<Translated?> onTranslation;
   final bool canDelete;
   final bool small;
   final VoidCallback onReply;
   final VoidCallback onDelete;
 
   @override
-  State<_CommentTile> createState() => _CommentTileState();
-}
-
-class _CommentTileState extends State<_CommentTile> {
-  /// Shown instead of the original text until "Show original".
-  Translated? _shown;
-
-  @override
   Widget build(BuildContext context) {
-    final comment = widget.comment;
-    final small = widget.small;
-    final shown = _shown;
+    final shown = translation;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Padding(
@@ -699,7 +711,7 @@ class _CommentTileState extends State<_CommentTile> {
                       if (shown != null)
                         TranslatedLabel(
                           from: shown.from,
-                          onShowOriginal: () => setState(() => _shown = null),
+                          onShowOriginal: () => onTranslation(null),
                         ),
                     ],
                   ),
@@ -714,7 +726,7 @@ class _CommentTileState extends State<_CommentTile> {
                     ),
                     TextButton(
                       style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-                      onPressed: widget.onReply,
+                      onPressed: onReply,
                       child: const Text('Reply'),
                     ),
                     TranslateButton(
@@ -722,15 +734,15 @@ class _CommentTileState extends State<_CommentTile> {
                       id: comment.id,
                       texts: [comment.body],
                       compact: true,
-                      onTranslated: (t) => setState(() => _shown = t),
+                      onTranslated: onTranslation,
                     ),
-                    if (widget.canDelete)
+                    if (canDelete)
                       TextButton(
                         style: TextButton.styleFrom(
                           visualDensity: VisualDensity.compact,
                           foregroundColor: scheme.error,
                         ),
-                        onPressed: widget.onDelete,
+                        onPressed: onDelete,
                         child: const Text('Delete'),
                       ),
                   ],

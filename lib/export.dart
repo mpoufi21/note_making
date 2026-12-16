@@ -14,6 +14,7 @@ import 'config.dart';
 import 'models.dart';
 import 'repo.dart';
 import 'theme.dart';
+import 'translation.dart';
 import 'util.dart';
 
 enum ExportFormat {
@@ -28,11 +29,15 @@ enum ExportFormat {
 
 /// Builds a PDF or Word copy of [note] (text, photos, file list, comments)
 /// and saves it: a browser download on the web, a "Save as" dialog on phones.
+/// With [translation], the note's title and text are the translated ones; comments
+/// in [commentTranslations] (by id) are translated too, the rest stay original.
 Future<void> downloadNote(
   BuildContext context,
   Note note,
   ExportFormat format, {
   List<Comment>? comments,
+  Translated? translation,
+  Map<String, Translated> commentTranslations = const {},
 }) async {
   final schoolClass = AppScope.read(context).classById(note.classId);
   try {
@@ -43,6 +48,8 @@ Future<void> downloadNote(
         accent: schoolClass?.color ?? kInk,
         comments: _threaded(comments ?? await Repo.comments(note.id)),
         images: [for (final img in await Future.wait(note.images.map(_loadImage))) ?img],
+        translation: translation,
+        commentTranslations: commentTranslations,
       );
       return switch (format) {
         ExportFormat.pdf => _buildPdf(data),
@@ -51,7 +58,7 @@ Future<void> downloadNote(
     });
     if (!context.mounted) return;
     final saved = await FilePicker.saveFile(
-      fileName: '${_fileBase(note)}.${format.extension}',
+      fileName: '${_fileBase(note, translation)}.${format.extension}',
       bytes: bytes,
     );
     if (!kIsWeb && saved != null && context.mounted) showSnack(context, '${format.label} saved');
@@ -67,6 +74,8 @@ class _ExportData {
     required this.accent,
     required this.comments,
     required this.images,
+    required this.translation,
+    required this.commentTranslations,
   });
 
   final Note note;
@@ -74,6 +83,25 @@ class _ExportData {
   final Color accent;
   final List<({Comment comment, bool isReply})> comments;
   final List<_Image> images;
+  final Translated? translation;
+  final Map<String, Translated> commentTranslations;
+
+  String get title => translation?.texts[0] ?? note.title;
+  String get body => translation?.texts[1] ?? note.body;
+
+  /// "Translated from Greek to English", under the byline of a translated note.
+  String? get translatedLine => switch (translation) {
+    final t? => 'Translated from ${languageName(t.from)} to ${languageName(t.to)}',
+    null => null,
+  };
+
+  String commentBody(Comment c) => commentTranslations[c.id]?.texts[0] ?? c.body;
+
+  /// Time of a comment, plus where it was translated from if it was.
+  String commentMeta(Comment c) => switch (commentTranslations[c.id]) {
+    final t? => '${_commentTime(c)}  ·  translated from ${languageName(t.from)}',
+    null => _commentTime(c),
+  };
 
   String get dateLine => '$className  ·  ${DateFormat('EEEE, MMMM d, y').format(note.classDate)}';
 
@@ -87,7 +115,7 @@ class _ExportData {
     return '${count(note.likedBy.length, 'like')}  ·  ${count(comments.length, 'comment')}';
   }
 
-  List<String> get bodyLines => note.body.isEmpty ? const [] : note.body.split('\n');
+  List<String> get bodyLines => body.isEmpty ? const [] : body.split('\n');
 }
 
 /// A photo ready to embed: PNG or JPEG bytes plus its pixel size.
@@ -138,10 +166,13 @@ List<({Comment comment, bool isReply})> _threaded(List<Comment> comments) {
   ];
 }
 
-String _fileBase(Note note) {
-  final title = note.title.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_').trim();
+/// "Title - 2026-12-16", or "Translated title (English) - 2026-12-16".
+String _fileBase(Note note, Translated? translation) {
+  final raw = translation?.texts[0] ?? note.title;
+  final title = raw.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_').trim();
   final short = title.length > 80 ? title.substring(0, 80).trim() : title;
-  return '${short.isEmpty ? 'Note' : short} - ${Repo.dateKey(note.classDate)}';
+  final language = translation == null ? '' : ' (${languageName(translation.to)})';
+  return '${short.isEmpty ? 'Note' : short}$language - ${Repo.dateKey(note.classDate)}';
 }
 
 String _commentTime(Comment c) => DateFormat('MMM d, y, HH:mm').format(c.createdAt);
@@ -188,7 +219,7 @@ Future<Uint8List> _buildPdf(_ExportData d) async {
           style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10.5),
         ),
         pw.TextSpan(
-          text: '  ·  ${_commentTime(c)}',
+          text: '  ·  ${d.commentMeta(c)}',
           style: const pw.TextStyle(color: muted, fontSize: 9),
         ),
       ],
@@ -199,7 +230,8 @@ Future<Uint8List> _buildPdf(_ExportData d) async {
   /// its header followed by text that may continue on the next page.
   List<pw.Widget> comment(Comment c, bool isReply) {
     final indent = isReply ? 24.0 : 0.0;
-    final short = c.body.length < 1200 && '\n'.allMatches(c.body).length < 25;
+    final text = d.commentBody(c);
+    final short = text.length < 1200 && '\n'.allMatches(text).length < 25;
     if (!short) {
       return [
         pw.Padding(
@@ -208,7 +240,7 @@ Future<Uint8List> _buildPdf(_ExportData d) async {
         ),
         pw.Padding(
           padding: pw.EdgeInsets.only(left: indent, bottom: 10),
-          child: pw.Text(c.body, style: commentStyle, overflow: pw.TextOverflow.span),
+          child: pw.Text(text, style: commentStyle, overflow: pw.TextOverflow.span),
         ),
       ];
     }
@@ -227,7 +259,7 @@ Future<Uint8List> _buildPdf(_ExportData d) async {
             children: [
               commentHeader(c),
               pw.SizedBox(height: 3),
-              pw.Text(c.body, style: commentStyle),
+              pw.Text(text, style: commentStyle),
             ],
           ),
         ),
@@ -236,7 +268,7 @@ Future<Uint8List> _buildPdf(_ExportData d) async {
   }
 
   final doc = pw.Document(
-    title: note.title,
+    title: d.title,
     author: note.author.displayName,
     creator: AppConfig.appName,
   );
@@ -264,9 +296,11 @@ Future<Uint8List> _buildPdf(_ExportData d) async {
           style: pw.TextStyle(color: accent, fontWeight: pw.FontWeight.bold, fontSize: 10),
         ),
         pw.SizedBox(height: 6),
-        pw.Text(note.title, style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold)),
+        pw.Text(d.title, style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 4),
         pw.Text(d.byline, style: const pw.TextStyle(color: muted, fontSize: 10)),
+        if (d.translatedLine case final line?)
+          pw.Text(line, style: const pw.TextStyle(color: muted, fontSize: 10)),
         pw.Divider(color: PdfColors.grey300, height: 24),
         for (final line in d.bodyLines)
           line.trim().isEmpty
@@ -357,8 +391,13 @@ Uint8List _buildDocx(_ExportData d) {
       para([_run(text, bold: true, size: 13, color: accent)], before: 280, after: 120);
 
   para([_run(d.dateLine, bold: true, size: 10, color: accent)], after: 60);
-  para([_run(note.title, bold: true, size: 22)], after: 60);
-  para([_run(d.byline, size: 10, color: muted)], after: 240);
+  para([_run(d.title, bold: true, size: 22)], after: 60);
+  if (d.translatedLine case final line?) {
+    para([_run(d.byline, size: 10, color: muted)], after: 0);
+    para([_run(line, size: 10, color: muted)], after: 240);
+  } else {
+    para([_run(d.byline, size: 10, color: muted)], after: 240);
+  }
 
   for (final line in d.bodyLines) {
     para([_run(line, size: 11.5)], after: 60);
@@ -415,14 +454,14 @@ Uint8List _buildDocx(_ExportData d) {
       para(
         [
           _run(comment.author.displayName, bold: true, size: 10.5),
-          _run('  ·  ${_commentTime(comment)}', size: 9, color: muted),
+          _run('  ·  ${d.commentMeta(comment)}', size: 9, color: muted),
         ],
         before: 160,
         after: 0,
         indent: indent,
         shade: 'F2F2F2',
       );
-      for (final line in comment.body.split('\n')) {
+      for (final line in d.commentBody(comment).split('\n')) {
         para([_run(line, size: 10.5)], after: 0, indent: indent, shade: 'F2F2F2');
       }
     }
@@ -486,7 +525,7 @@ Uint8List _buildDocx(_ExportData d) {
       '<cp:coreProperties '
       'xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
       'xmlns:dc="http://purl.org/dc/elements/1.1/">'
-      '<dc:title>${_xml(note.title)}</dc:title>'
+      '<dc:title>${_xml(d.title)}</dc:title>'
       '<dc:creator>${_xml(note.author.displayName)}</dc:creator>'
       '</cp:coreProperties>';
 
