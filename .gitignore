@@ -50,3 +50,6 @@ app.*.map.json
 # Push notification keys (VAPID private key, push secret): owner only.
 /supabase/.push-keys.json
 /supabase/.temp/
+
+# Feature plans: owner only.
+/plans/
