@@ -6,6 +6,8 @@ How to download the app and sign in is in [README.md](README.md). This file cove
 
 Classmates sign in and share notes for each **class** and **class day**. Notes can hold text, photos, and PDFs or other files. Each note has threaded comments, likes, and emoji reactions, and updates show up live for everyone.
 
+Any note or comment can be translated into Greek, English or Italian: the translate icon next to a note's title, or **Translate** under a comment. Only the text is translated, for the person who asked; nothing is saved.
+
 The first time someone signs in on a device, a short swipe-through tour explains the app (admins get an extra page about classes and the join code). It can be replayed any time from **Profile → App tour**.
 
 One Flutter codebase builds the website (GitHub Pages), the Android APK (Releases page), and the iPhone home-screen web app.
@@ -64,6 +66,20 @@ where id = 1;
 ```
 
 The Web Push public key is also in `AppConfig.vapidPublicKey` ([`lib/config.dart`](lib/config.dart)). If you replace the keys, change it in both places. Browsers re-subscribe with the new key on their own.
+
+### Translation
+
+The [`translate`](supabase/functions/translate/index.ts) Edge Function translates a note or comment with [Azure Translator](https://azure.microsoft.com/products/ai-services/ai-translator)'s free tier (F0): 2 million characters a month, and it can't bill. The app sends only the note or comment id; the function reads the text with the classmate's login, so it can only translate what they're allowed to see. When Azure can't translate (the month's quota is used up, Azure is down, or no answer in 10 seconds), the app offers to open the text in Google Translate instead.
+
+One-time setup:
+
+1. Create an Azure account (a card is asked for identity checks only), then a **Translator** resource: pricing tier **Free F0**, a European region such as France Central. Before the free account's 30 days end, upgrade it to pay-as-you-go (**Subscriptions → Upgrade**), or Azure disables it. F0 stays free; create nothing else in that account, and keep a €1 budget alert in **Cost Management → Budgets**.
+2. From the resource's **Keys and Endpoint**, add two secrets in Supabase (**Edge Functions → Secrets**): `AZURE_TRANSLATOR_KEY` (KEY 1) and `AZURE_TRANSLATOR_REGION` (Location/Region, e.g. `francecentral`).
+3. Deploy, keeping JWT verification on so only signed-in classmates can call it:
+
+```bash
+npx supabase functions deploy translate --project-ref igejecjoagtgakfgflwk
+```
 
 ## Admin
 
@@ -134,6 +150,7 @@ App icon: replace `logo/Class Notes.png`, then `dart run tool/make_icons.dart &&
 - `lib/captcha.dart` (phones) and `captcha_web.dart` (website): the Cloudflare Turnstile bot check sent with sign-in, sign-up and password reset
 - `web/sw.js`: the service worker that shows web push notifications
 - `supabase/functions/push/`: the Edge Function that sends push to Android (FCM) and browsers (Web Push)
+- `lib/translation.dart` and `lib/widgets/translate.dart`: the translate menu on notes and comments; `supabase/functions/translate/` is the Edge Function that calls Azure Translator
 - `lib/widgets/`: note card, like and reaction controls, shared bits
 - `lib/config.dart`: Supabase project URL and key, website and APK links
 
@@ -142,3 +159,4 @@ App icon: replace `logo/Class Notes.png`, then `dart run tool/make_icons.dart &&
 - Supabase pauses a free project after **7 days with no activity**. Open the dashboard and click **Restore** to wake it. Regular class use keeps it awake.
 - Free storage: 500 MB database and 1 GB of files. Photos are resized to at most 2400 px before upload. Each file can be up to 20 MB.
 - Auth emails go through Brevo's free plan: 300 a day. Supabase allows 30 auth emails an hour by default (**Authentication → Rate Limits**).
+- Translation: Azure's free tier allows 2 million characters a month, about 4,000 translations of a typical note. Each translation counts, even of a note someone else already translated. Past the limit, the app offers Google Translate until the quota resets.

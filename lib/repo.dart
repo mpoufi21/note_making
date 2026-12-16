@@ -402,6 +402,15 @@ abstract final class Repo {
 
   static Future<void> deleteComment(String id) => _db.from('comments').delete().eq('id', id);
 
+  // ---------------------------------------------------------- translation
+
+  /// Translates a note (`kind: 'note'`: title and text) or a comment into [to]
+  /// (`el`, `en` or `it`). See supabase/functions/translate; nothing is stored.
+  static Future<Map<String, dynamic>> translate(String kind, String id, String to) async {
+    final res = await _db.functions.invoke('translate', body: {'kind': kind, 'id': id, 'to': to});
+    return res.data as Map<String, dynamic>;
+  }
+
   // -------------------------------------------------------- notifications
 
   static Future<List<AppNotification>> notifications() async {

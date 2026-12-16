@@ -113,7 +113,7 @@ String friendlyError(Object e) {
   return text;
 }
 
-void showSnack(BuildContext context, String message, {bool error = false}) {
+void showSnack(BuildContext context, String message, {bool error = false, SnackBarAction? action}) {
   final scheme = Theme.of(context).colorScheme;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -122,6 +122,7 @@ void showSnack(BuildContext context, String message, {bool error = false}) {
         content: Text(message),
         behavior: SnackBarBehavior.floating,
         backgroundColor: error ? scheme.error : null,
+        action: action,
       ),
     );
 }
