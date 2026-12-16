@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'captcha.dart' if (dart.library.js_interop) 'captcha_web.dart' as captcha;
 import 'config.dart';
 import 'models.dart';
 import 'push.dart';
@@ -34,8 +35,11 @@ abstract final class Repo {
   static Session? get session => _db.auth.currentSession;
   static String? get email => _db.auth.currentUser?.email;
 
-  static Future<void> signIn(String email, String password) =>
-      _db.auth.signInWithPassword(email: email.trim(), password: password);
+  static Future<void> signIn(String email, String password) async => _db.auth.signInWithPassword(
+    email: email.trim(),
+    password: password,
+    captchaToken: await captcha.token(),
+  );
 
   /// Returns true when Supabase wants the email confirmed before first login.
   static Future<bool> signUp({
@@ -49,12 +53,16 @@ abstract final class Repo {
       password: password,
       data: {'display_name': name.trim(), 'join_code': joinCode.trim()},
       emailRedirectTo: _redirectUrl,
+      captchaToken: await captcha.token(),
     );
     return res.session == null;
   }
 
-  static Future<void> sendPasswordReset(String email) =>
-      _db.auth.resetPasswordForEmail(email.trim(), redirectTo: _redirectUrl);
+  static Future<void> sendPasswordReset(String email) async => _db.auth.resetPasswordForEmail(
+    email.trim(),
+    redirectTo: _redirectUrl,
+    captchaToken: await captcha.token(),
+  );
 
   static Future<void> changePassword(String password) =>
       _db.auth.updateUser(UserAttributes(password: password));

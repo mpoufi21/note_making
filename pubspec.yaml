@@ -51,6 +51,8 @@ dependencies:
   web: ^1.1.1
   # QR codes classmates scan to get the app (Profile -> Share with classmates).
   qr_flutter: ^4.1.0
+  # Invisible bot check sent with sign-in, sign-up and password reset (Supabase CAPTCHA protection).
+  cloudflare_turnstile: ^3.8.1
 
 dev_dependencies:
   flutter_test:

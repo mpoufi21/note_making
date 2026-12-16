@@ -47,6 +47,15 @@ abstract final class AppConfig {
   static const vapidPublicKey =
       'BOFqa0qB5yrPifREu0N4S8idOS0eh2tkygryXNfrB27qAcdm-xk9VvnHH8evPdVITBHdfvi98QHiswCbcddVn18';
 
+  /// Cloudflare Turnstile site key (public). Its secret half is set only in
+  /// Supabase -> Authentication -> Attack Protection. The widget allows the
+  /// hostname mpoufi21.github.io; for a local web build use Cloudflare's test key:
+  /// `--dart-define=TURNSTILE_SITE_KEY=1x00000000000000000000AA`
+  static const turnstileSiteKey = String.fromEnvironment(
+    'TURNSTILE_SITE_KEY',
+    defaultValue: '0x4AAAAAAGyGU41uCPobIomg',
+  );
+
   static bool get isConfigured =>
       !supabaseUrl.contains('YOUR-PROJECT-REF') && !supabaseKey.startsWith('YOUR-');
 }

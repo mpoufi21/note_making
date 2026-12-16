@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloudflare_turnstile/cloudflare_turnstile.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -88,6 +89,9 @@ String friendlyError(Object e) {
   };
   if (text.contains('INVALID_JOIN_CODE') || text.contains('Database error saving new user')) {
     return 'That join code is not right. Ask whoever runs the app for the current code.';
+  }
+  if (e is TurnstileException || text.contains('captcha')) {
+    return 'Couldn\'t confirm you\'re not a bot. Check your internet connection and try again.';
   }
   if (text.contains('Invalid login credentials')) return 'Wrong email or password.';
   if (text.contains('Email not confirmed')) {

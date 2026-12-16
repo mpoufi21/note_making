@@ -31,6 +31,9 @@ To set up a Supabase project with it:
    - Site URL: `https://mpoufi21.github.io/note_making/`
    - Redirect URLs: add `https://mpoufi21.github.io/note_making/**`, plus `http://localhost:*/**` for testing on a PC.
 4. **Project Settings → API Keys**: copy the **Project URL** and the **publishable key** into [`lib/config.dart`](lib/config.dart).
+5. **Bot protection (CAPTCHA)**: sign-in, sign-up and password reset send an invisible [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/) check (free).
+   - Cloudflare: **Turnstile → Add widget**, hostname `mpoufi21.github.io`, mode **Invisible**. The site key goes in `AppConfig.turnstileSiteKey` ([`lib/config.dart`](lib/config.dart)).
+   - Supabase: **Authentication → Attack Protection → Enable CAPTCHA protection**, provider Turnstile, paste the **secret key**. Turn this on only after the website and APK that send the check are published, or nobody can sign in.
 
 ### Push notifications
 
@@ -122,6 +125,9 @@ flutter build web --release --base-href /note_making/
 To point a build at a different Supabase project without editing `config.dart`:
 `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_KEY=...`
 
+The bot check only accepts `mpoufi21.github.io`, so sign-in from `flutter run -d chrome` needs Cloudflare's test key:
+`--dart-define=TURNSTILE_SITE_KEY=1x00000000000000000000AA`. While CAPTCHA protection is on in Supabase, the test key's tokens are rejected: test sign-in on the published site instead.
+
 App icon: replace `logo/Class Notes.png`, then `dart run tool/make_icons.dart && dart run flutter_launcher_icons`.
 
 ### Project layout
@@ -129,6 +135,7 @@ App icon: replace `logo/Class Notes.png`, then `dart run tool/make_icons.dart &&
 - `lib/repo.dart`: every Supabase call (auth, notes, files, comments, likes, notifications, realtime)
 - `lib/screens/`: days (home), classes, note detail and comments, composer, notifications, profile and admin, sign-in, app tour
 - `lib/push.dart`: push on/off for this device; `push_android.dart` (Firebase) and `push_web.dart` (Web Push) do the platform part
+- `lib/captcha.dart` (phones) and `captcha_web.dart` (website): the Cloudflare Turnstile bot check sent with sign-in, sign-up and password reset
 - `web/sw.js`: the service worker that shows web push notifications
 - `supabase/functions/push/`: the Edge Function that sends push to Android (FCM) and browsers (Web Push)
 - `lib/widgets/`: note card, like and reaction controls, shared bits
